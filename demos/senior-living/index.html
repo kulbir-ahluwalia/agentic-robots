@@ -7,6 +7,20 @@
 <meta name="description" content="Interactive simulation of a robot fleet (two humanoid companions, a service robot and a safety-round robot) in a synthetic senior living and community centre. Drive it with plain-language commands.">
 <meta name="theme-color" content="#06070d">
 <meta name="robots" content="index,follow">
+<meta property="og:site_name" content="Agentic Robots">
+<meta property="og:title" content="Senior living robot fleet simulation: Demo Senior Living & Community Centre">
+<meta property="og:description" content="Drive a senior living robot fleet in your browser: two humanoid companions, a meal and tea robot and a night-rounds robot in a synthetic community centre. Robots remind, escort and call staff; people do the hands-on care.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://agentic-robots.ai/demos/senior-living/">
+<meta property="og:image" content="https://agentic-robots.ai/demos/senior-living/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Screenshot of the senior living simulation: the CARE-1 companion robot staying beside a resident who has fallen in the garden courtyard until staff arrive.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Senior living robot fleet simulation: Demo Senior Living & Community Centre">
+<meta name="twitter:description" content="Drive a senior living robot fleet in your browser: companions, meals, night rounds and an AR family visit. Synthetic floor plan, people and events.">
+<meta name="twitter:image" content="https://agentic-robots.ai/demos/senior-living/preview.png">
+<meta name="twitter:image:alt" content="Screenshot of the senior living simulation: the CARE-1 companion robot staying beside a resident who has fallen in the garden courtyard until staff arrive.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%232dd4bf'/%3E%3Cstop offset='1' stop-color='%23818cf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='11' fill='url(%23g)'/%3E%3C/svg%3E">
 <style>
   :root{
@@ -64,12 +78,41 @@
   .mapcard{position:relative;border:1px solid var(--line);border-radius:var(--r);background:radial-gradient(900px 400px at 30% 0%,rgba(45,212,191,.06),transparent 70%),
     radial-gradient(900px 400px at 80% 0%,rgba(129,140,248,.07),transparent 70%),#070912;overflow:hidden;flex:none}
   .mapwrap{position:relative;margin:0 auto}
-  #map{display:block;cursor:crosshair;touch-action:manipulation}
+  #map{display:block;cursor:crosshair;touch-action:pan-y;-webkit-user-select:none;user-select:none}
   .ovl{position:absolute;left:12px;top:8px;right:12px;display:flex;gap:8px;align-items:center;pointer-events:none;flex-wrap:nowrap;min-width:0}
   .simbadge{font-size:10.5px;font-weight:800;letter-spacing:.16em;padding:4px 9px;border-radius:7px;color:#1a1204;
     background:linear-gradient(100deg,#fcd34d,#f5b041);box-shadow:0 0 18px rgba(245,176,65,.35);white-space:nowrap}
-  .scnchip{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid rgba(45,212,191,.45);color:#d9fbf5;background:rgba(45,212,191,.1);white-space:nowrap}
-  .cap{font-size:12px;color:#c3cadb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .scnchip{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid rgba(45,212,191,.45);color:#d9fbf5;background:rgba(45,212,191,.1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 0 auto}
+  .cap{font-size:12px;line-height:1.28;color:#c3cadb;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;min-width:0;flex:0 1 auto;text-shadow:0 1px 3px #000} /* wraps to two lines instead of cutting the sentence */
+  .ovwatch{pointer-events:auto;margin-left:auto;flex:none;font-size:12px;font-weight:700;padding:4px 11px;border-radius:999px;border:1px solid rgba(45,212,191,.65);background:rgba(8,12,24,.88);color:#d9fbf5;cursor:pointer;white-space:nowrap}
+  .ovwatch:hover{background:rgba(45,212,191,.18)}
+  .ovwatch[aria-pressed="true"]::before{display:none}
+  .ovwatch::before{content:'';display:inline-block;width:0;height:0;border-left:7px solid currentColor;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent;margin-right:6px;vertical-align:0}
+  .btn.watch{border-color:rgba(45,212,191,.6);background:rgba(45,212,191,.12);color:#d9fbf5;white-space:nowrap}
+  .btn.watch:hover{background:rgba(45,212,191,.22)}
+  .camctl{position:absolute;right:12px;top:6px;display:flex;gap:4px;z-index:4}
+  .camctl button{min-width:30px;height:28px;padding:0 8px;border-radius:8px;border:1px solid #2a3350;background:rgba(9,12,24,.88);color:#dfe5f2;font-size:13px;font-weight:700;cursor:pointer;line-height:1}
+  .camctl button:hover{border-color:var(--care)}
+  .camctl button[aria-pressed="true"]{background:rgba(45,212,191,.22);border-color:var(--care);color:#ecfffb}
+  .tourcard{position:absolute;left:12px;bottom:12px;width:min(440px,calc(100% - 150px));z-index:5;background:#090c1a;border:1px solid #2c3656;border-radius:14px;padding:10px 14px 12px;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+  .tourcard .tbar{height:4px;border-radius:4px;background:#1a2038;overflow:hidden;margin-bottom:8px}
+  .tourcard .tbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--care),var(--host))}
+  .tourcard .thead{display:flex;gap:10px;align-items:baseline;font-size:11px;color:var(--muted);font-weight:650;letter-spacing:.02em}
+  .tourcard .thead #tclock{font-variant-numeric:tabular-nums;color:#c9d0e0}
+  .tourcard .thead #tspeed{margin-left:auto;color:#99f6e4;font-weight:750}
+  .tourcard.ff .thead #tspeed{color:#fde68a}
+  .tourcard h3{font-size:15.5px;font-weight:750;letter-spacing:-.01em;margin:4px 0 3px}
+  .tourcard.ff h3{color:#c9d0e0}
+  .tourcard p{font-size:13px;line-height:1.45;color:#d6dcea}
+  .tourcard .tsum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+  .tourcard .tsum div{border:1px solid var(--line);border-radius:9px;padding:5px 9px;background:#0a0d1b;min-width:0}
+  .tourcard .tsum b{display:block;font-size:16px;font-weight:780;font-variant-numeric:tabular-nums}
+  .tourcard .tsum span{display:block;font-size:10.5px;color:var(--muted);line-height:1.25}
+  .tourcard .tacts{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap;align-items:center}
+  .tourcard .tacts .btn{font-size:12.5px;padding:5px 11px}
+  .tourcard .tacts a.btn{display:inline-block}
+  .tourcard [hidden]{display:none!important}
+  .tourcard.dockr{left:auto;right:12px} /* subject in the south-west (Lounge, Community Hall): the card moves to the right */
   .legend{display:flex;gap:4px 12px;flex-wrap:wrap;padding:5px 12px 7px;font-size:10.5px;color:var(--muted);border-top:1px solid var(--line)}
   .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
   .tip{position:absolute;pointer-events:none;background:rgba(10,13,26,.95);border:1px solid #2a3350;border-radius:8px;padding:4px 8px;font-size:12px;white-space:nowrap;z-index:5;transform:translate(-50%,-130%)}
@@ -200,7 +243,9 @@
   .kpi{border:1px solid var(--line);border-radius:10px;padding:5px 9px;background:#0a0d1b;cursor:help;min-width:0}
   .kpi .v{font-size:17px;font-weight:780;letter-spacing:-.01em;font-variant-numeric:tabular-nums;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .kpi .v small{font-size:11px;color:var(--muted);font-weight:600;margin-left:4px}
-  .kpi .l{font-size:10.5px;color:var(--muted);line-height:1.25;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kpi .l{font-size:10.5px;color:var(--muted);line-height:1.25;margin-top:1px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow-wrap:anywhere}
+  .kpi .v .pend{font-size:12px;color:#7d87a0;font-weight:650;margin-left:0}
+  .kpi .v small.pend{margin-left:4px}
   .kpi.good .v{color:#99f6e4}
 
   .foot{border-top:1px solid var(--line);padding:8px 16px;display:flex;gap:10px 22px;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:12.5px}
@@ -209,8 +254,10 @@
   .foot a:hover{color:var(--fg)}
   .foot a.cta{border:0;padding:7px 12px;border-radius:10px;background:linear-gradient(100deg,var(--care),var(--host));color:#04101a;font-weight:700}
 
-  @media (max-width:1399px){ .keys .kw{display:none} .ttl span{display:none} .ttl h1{font-size:14px} select{max-width:230px} }
+  @media (max-width:1599px){ .keys .kw{display:none} }
+  @media (max-width:1399px){ .ttl span{display:none} .ttl h1{font-size:14px} select{max-width:230px} .btn.watch .wl{display:none} .legend .zh{display:none} }
   @media (min-width:1100px){ .top{flex-wrap:nowrap} .ttl{flex:0 1 auto;min-width:60px} .ttl h1{overflow:hidden;text-overflow:ellipsis} .ctrls{flex-wrap:nowrap;flex:none} }
+  @media (min-width:1100px) and (max-width:1599px){ .ttl h1{white-space:normal;line-height:1.2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;min-width:118px} } /* the facility name wraps to two lines instead of being cut */
   @media (min-width:1100px) and (max-width:1279px){ .top{gap:8px 10px;padding:9px 12px} .ttl{padding-left:10px} .seg button{padding:6px 8px} .ctrls{gap:6px} .btn{padding:6px 9px} select{max-width:190px} .tlhead span{display:none} .foot a.cta{padding:5px 10px} }
   @media (min-width:1100px) and (max-height:999px){ .exs button:nth-child(n+4){display:none} .side{gap:8px} .side .card{padding:9px 13px} .kpi{padding:4px 8px} .kpi .v{font-size:15.5px} }
   @media (max-width:1099px){
@@ -233,11 +280,16 @@
     .legend .hint{display:none}
     .pop{position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;width:auto;max-height:70vh;overflow:auto;border-radius:16px 16px 0 0;z-index:60;padding:12px 14px 16px}
     .today{max-height:110px}
+    .tourcard{position:relative;left:auto;bottom:auto;width:auto;margin:8px}
+    .camctl{position:static;justify-content:flex-end;padding:6px 8px 0}
+    .ovwatch{padding:4px 9px}
+    .scnchip{flex:0 1 auto}
     .log li{grid-template-columns:58px 54px 1fr}
     .fl{grid-template-columns:12px 58px 1fr auto 52px;gap:6px}
     .fl .ty{display:none}
     .fl{grid-template-columns:12px 62px 1fr 56px}
   }
+  @media (max-width:420px){ .ovwatch .wl2{display:none} }
   @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -250,13 +302,14 @@
   <div class="ctrls">
     <label class="sr" for="scn">Scenario</label>
     <select id="scn" title="Scenario"></select>
+    <button id="watch" class="btn watch" type="button" title="Watch the story: a guided tour of this scenario, about a minute" aria-label="Watch the story (guided tour)">Watch<span class="wl"> the story</span></button>
     <button id="play" class="btn play" type="button" aria-pressed="true">Pause</button>
     <div class="seg" role="group" aria-label="Simulation speed">
       <button type="button" data-sp="1" aria-pressed="false">1x</button><button type="button" data-sp="4" aria-pressed="true">4x</button><button type="button" data-sp="16" aria-pressed="false">16x</button><button type="button" data-sp="60" aria-pressed="false">60x</button>
     </div>
     <button id="reset" class="btn" type="button">Reset</button>
     <div class="clock" title="Simulation clock"><span class="sr">Simulation clock </span><span id="clock">07:30</span></div>
-    <div class="keys" aria-label="Keyboard shortcuts: Space play or pause, 1 to 4 speed, R reset" title="Keyboard shortcuts: Space play or pause, 1 to 4 speed, R reset">Keys: <kbd>Space</kbd><span class="kw"> play/pause &middot;</span> <kbd>1</kbd>-<kbd>4</kbd><span class="kw"> speed &middot;</span> <kbd>R</kbd><span class="kw"> reset</span></div>
+    <div class="keys" aria-label="Keyboard shortcuts: Space play or pause, 1 to 4 speed, R reset, plus and minus zoom, 0 fit, F follow" title="Keyboard shortcuts: Space play or pause, 1 to 4 speed, R reset, + and - zoom, 0 fit, F follow the selected robot">Keys: <kbd>Space</kbd><span class="kw"> play/pause &middot;</span> <kbd>1</kbd>-<kbd>4</kbd><span class="kw"> speed &middot;</span> <kbd>R</kbd><span class="kw"> reset</span></div>
   </div>
 </header>
 
@@ -265,14 +318,25 @@
     <div class="mapcard" id="mapcard">
       <div class="mapwrap" id="mapwrap">
         <canvas id="map" role="img" aria-label="Simulation map"></canvas>
-        <div class="ovl"><span class="simbadge">SIMULATION</span><span class="scnchip" id="scnName">Morning routine</span><span class="cap" id="cap"></span></div>
+        <div class="ovl"><span class="simbadge">SIMULATION</span><span class="scnchip" id="scnName">Morning routine</span><span class="cap" id="cap"></span><button id="watch2" class="ovwatch" type="button">Watch<span class="wl2"> the story</span></button></div>
         <div id="tip" class="tip" hidden></div>
         <div id="pop" class="pop" hidden role="dialog" aria-label="Details"></div>
+        <div class="camctl" id="camctl" role="group" aria-label="Map view">
+          <button type="button" id="zin" aria-label="Zoom in" title="Zoom in (+)">+</button><button type="button" id="zout" aria-label="Zoom out" title="Zoom out (-)">&minus;</button><button type="button" id="zfit" title="Fit the whole building (0)">Fit</button><button type="button" id="zfol" aria-pressed="false" title="Follow the selected robot (F)">Follow</button>
+        </div>
+        <section class="tourcard" id="tourcard" hidden aria-label="Guided tour">
+          <div class="tbar" aria-hidden="true"><i id="tfill"></i></div>
+          <div class="thead"><span id="tstep">Guided tour</span><span id="tclock"></span><span id="tspeed"></span></div>
+          <h3 id="ttitle"></h3>
+          <p id="ttext"></p>
+          <div class="tsum" id="tsum" hidden></div>
+          <div class="tacts"><button type="button" class="btn" id="texit">Exit tour</button><button type="button" class="btn primary" id="tfree" hidden>Explore freely</button><a class="btn" id="tmail" hidden href="mailto:hello@agentic-robots.ai?subject=Run%20this%20on%20our%20floor%20plan">Run this on your floor plan</a></div>
+        </section>
       </div>
       <div class="legend" id="legend" aria-hidden="true">
         <span><i style="background:#2dd4bf"></i>CARE companion</span><span><i style="background:#818cf8"></i>SERVE service</span><span><i style="background:#f5b041"></i>ROUND safety</span>
-        <span><i style="background:#f5c38b"></i>Resident</span><span><i style="background:#fff;box-shadow:0 0 0 2px #2dd4bf inset"></i>Staff</span><span><i style="background:#b8bfcc"></i>Visitor</span>
-        <span class="hint">Click a robot, a resident or a room</span>
+        <span><i style="background:#f5c38b"></i>Resident</span><span><i style="background:#fff;box-shadow:0 0 0 2px #2dd4bf inset"></i>Staff (nurse: red cross)</span><span><i style="background:#b8bfcc"></i>Visitor</span>
+        <span class="hint">Click a robot, a resident or a room<span class="zh"> &middot; scroll or pinch to zoom, drag to pan</span></span>
       </div>
     </div>
     <div class="below">
@@ -690,7 +754,7 @@ function mkRobot(d) {
     kind: 'robot', x: 0, y: 0, px: 0, py: 0, h: 0, hd: 0, battery: 80, state: 'idle', task: null, queue: [], stepIdx: 0,
     phase: 'Perceive', phaseHold: 0, path: null, pi: 0, navX: null, navY: null, blockedT: 0, blockedBy: null, replanAt: 0,
     yieldReq: null, yld: null, why: 'Waiting for a task.', trail: [], trailT: 0, charging: false, stuckT: 0, hidden: false,
-    idleNav: null, doorWait: 0, moving: false, say: '', sayT: -99, lastYieldLog: -999, fx: '', idleBlockT: 0
+    idleNav: null, doorWait: 0, moving: false, say: '', sayT: -99, sayN: 0, lastYieldLog: -999, fx: '', idleBlockT: 0
   }, d);
 }
 
@@ -1195,7 +1259,7 @@ function navTick(r, vmax) {
 }
 const PRIO_N = { routine: 1, urgent: 2, STAT: 3 };
 function rankR(r) { return (r.task ? PRIO_N[r.task.priority] * 10 + 2 : 0) - r.ix * 0.1; }
-const STATIC_STEPS = { session: 1, stay_with: 1, check: 1, offer: 1, load: 1, remind: 1, consent: 1, wait: 1, handoff: 1, redirect: 1 };
+const STATIC_STEPS = { session: 1, stay_with: 1, check: 1, offer: 1, load: 1, remind: 1, consent: 1, ask: 1, wait: 1, handoff: 1, redirect: 1 };
 function isStaticRobot(o) { if (o.charging || !o.path || o.pi >= o.path.length) return true; const st = curStep(o); return !!(st && STATIC_STEPS[st.t]); }
 function canYield(r) {
   if (r.charging) return false;
@@ -1239,7 +1303,11 @@ function clearWay(r) {
     if (!p.present || p.state === 'seated' || p.inBed || p.fallen || (p.path && p.pi < p.path.length)) continue;
     if (hyp(p.x - r.x, p.y - r.y) > 6) continue;
     let near = false; for (let i = 0; i < fut.length; i += 2) if (hyp(fut[i] - p.x, fut[i + 1] - p.y) < R_ROBOT + p.r + GAP_HARD + 0.1) { near = true; break; }
-    if (near && personStepAside(p, r) && S.t - (r.askLog || -999) > 90) { r.askLog = S.t; log('safety', r.id + ' asks ' + p.name + ' for room to pass.'); }
+    if (near && personStepAside(p, r) && S.t - (r.askLog || -999) > 90) {
+      r.askLog = S.t; const voice = !isQuiet();
+      if (voice) say(r, 'Excuse me, may I pass?');
+      log('safety', r.id + ' asks ' + p.name + ' for room to pass' + (voice ? ': "Excuse me, may I pass?"' : ' (quiet hours: light signal only).'));
+    }
   }
 }
 function asideDone(p) {
@@ -1304,7 +1372,12 @@ function startYield(r, who) {
   const sp = findYieldSpot(r, who); if (!sp) return false;
   r.yld = { who, x: sp.x, y: sp.y, t0: S.t, arrived: false, nav: { x: r.navX, y: r.navY } };
   r.navX = sp.x; r.navY = sp.y; planRobot(r, false);
-  if (S.t - r.lastYieldLog > 120) { r.lastYieldLog = S.t; log('safety', r.id + ' steps aside to let ' + (who.kind === 'robot' ? who.id : who.name) + ' pass.'); }
+  if (S.t - r.lastYieldLog > 120) {
+    r.lastYieldLog = S.t;
+    const voice = who.kind === 'person' && !isQuiet();
+    if (voice) say(r, 'After you.');
+    log('safety', r.id + ' steps aside to let ' + (who.kind === 'robot' ? who.id : who.name) + ' pass' + (voice ? ': "After you."' : '.'));
+  }
   return true;
 }
 function yieldTick(r) {
@@ -1327,7 +1400,7 @@ const CAP = {
   safety_round: ['ROUND'], greet: ['CARE'], assist: ['CARE', 'ROUND']
 };
 const DRINKS = ['water', 'tea', 'juice', 'coffee', 'decaf tea', 'milk'];
-const STEP_EST = { goto: 30, load: 10, offer: 8, check: 14, remind: 8, notify: 0, consent: 4, escort: 120, stay_with: 180, redirect: 14, handoff: 60, dock: 40, hround: 300, wait: 10 };
+const STEP_EST = { goto: 30, load: 10, offer: 8, check: 14, remind: 8, notify: 0, consent: 4, ask: 6, escort: 120, stay_with: 180, redirect: 14, handoff: 60, dock: 40, hround: 300, wait: 10 };
 function estSteps(steps) { let s = 0; for (const st of steps) s += st.t === 'session' ? st.minutes * 60 : st.t === 'meal' ? st.maxMin * 42 : st.t === 'wait' ? (st.dur || 0) : (STEP_EST[st.t] || 10); return s; }
 function curStep(r) { return r.task ? r.task.steps[r.stepIdx] : null; }
 function P(id) { return PERS[id]; }
@@ -1460,7 +1533,7 @@ function finishTask(r, status, why) {
     S.kpi.staffMin += T.staffMin || 0;
     if (T.onDone) T.onDone(r, T);
     const late = T.deadline != null && S.t > T.deadline + 1 && !T.steps.some(s => s.t === 'session' || s.t === 'meal' || s.t === 'hround');
-    if (T.logDone !== false) log('task', T.id + ' done by ' + r.id + ': ' + T.title + (late ? ' (after its deadline)' : '') + '.', T.origin === 'user');
+    if (T.logDone !== false) log('task', T.id + ' done by ' + r.id + ': ' + (late ? T.title + ' (after its deadline)' : T.title.replace(/\.$/, '')) + '.', T.origin === 'user'); /* a title ending in an initial ("Edith M.") gets no second period */
   } else {
     T.note = why;
     log('alert', T.id + ' ' + T.title + ': failed (' + why + '). Staff notified to follow up.', true);
@@ -1477,7 +1550,8 @@ function rescheduleTask(r, T, nb) { /* back to the schedule, e.g. the resident i
   const q = T.person ? P(T.person) : null;
   log('task', r.id + ': ' + (q ? q.name + ' is asleep, so ' : '') + T.id + ' (' + T.title + ') is rescheduled for ' + fmtClock(S.start + nb) + ', after waking.');
 }
-function say(r, text) { r.say = text; r.sayT = S.t; }
+function say(r, text) { r.say = text; r.sayT = S.t; r.sayN = (r.sayN || 0) + 1; }
+function callName(q) { return q.pref || q.name.split(' ')[0]; }
 function staffNear(q, d) { for (const p of S.people) if (p.role === 'staff' && p.present && hyp(p.x - q.x, p.y - q.y) <= d) return p; return null; }
 function backToGoto(r, T) {
   let j = r.stepIdx; while (j > 0 && T.steps[j].t !== 'goto') j--;
@@ -1594,6 +1668,7 @@ const STEP = {
       const q = P(st.person); if (!q || !q.present) return true;
       if (hyp(q.x - r.x, q.y - r.y) > R_ROBOT + q.r + GAP_HARD + 3.2) { backToGoto(r, T); return false; }
       r.h = Math.atan2(q.y - r.y, q.x - r.x);
+      if (!st._said) { st._said = 1; if (q.state !== 'asleep' && !isQuiet()) say(r, 'Here is your ' + st.item + ', ' + callName(q) + '.'); }
       if (S.t - st._t0 >= 7) { const txt = hydrationOutcome(r, q, st.item); log('handoff', r.id + ': ' + txt + '.'); return true; }
       return false;
     }
@@ -1609,7 +1684,8 @@ const STEP = {
       else if (where !== rm) { res = 'room empty, ' + q.name + ' is in the ' + (where ? where.name : 'building'); short = 'not in room (' + (where ? where.name : '?') + ')'; }
       else if (q.fallen) { res = q.name + ' needs help'; short = 'needs help'; }
       else if (q.state === 'asleep') { res = q.name + (st.kind === 'wake' ? ' still asleep, will re-check in 20 min' : ' asleep and calm'); short = 'asleep, calm'; }
-      else { res = q.name + (st.kind === 'wake' ? ' awake, greeted, feels fine' : ' awake, OK'); short = 'OK'; }
+      else if (st.kind === 'wake') { const line = 'Good morning, ' + callName(q) + '. How did you sleep?'; say(r, line); res = '"' + line + '" ' + q.name + ' is awake and feels fine'; short = 'OK'; }
+      else { res = q.name + ' awake, OK'; short = 'OK'; if (st.kind !== 'night' && !isQuiet()) say(r, 'Hello ' + callName(q) + ', just checking in. All well?'); }
       S.kpi.checkIns++; T.staffMin += 0;
       log('safety', r.id + ' ' + KL.toLowerCase() + ', ' + rm.name + ': ' + res + (st.kind === 'night' ? ' (quiet check, lights off)' : '') + '.');
       if (q && q.present) today(q, 'check', KL + ' by ' + r.id + ': ' + short);
@@ -1625,13 +1701,13 @@ const STEP = {
       if (S.t - st._t0 < 7) return false;
       if (st.person) {
         const q = P(st.person);
-        if (st.topic === 'meds') { log('task', r.id + ' reminds ' + q.name + ': morning medication is due. The nurse brings and gives it (robots never handle medication).'); today(q, 'meds', 'Medication reminder from ' + r.id); }
+        if (st.topic === 'meds') { say(r, callName(q) + ', your medication is due. The nurse is bringing it.'); log('task', r.id + ' reminds ' + q.name + ': morning medication is due. The nurse brings and gives it (robots never handle medication).'); today(q, 'meds', 'Medication reminder from ' + r.id); }
         else { log('task', r.id + ' reminds ' + q.name + ': ' + st.msg); today(q, 'reminder', st.msg + ' (' + r.id + ')'); }
         return true;
       }
       const rm = RK[st.area]; let n = 0;
       for (const p of S.people) if (p.role === 'resident' && p.present && !p.inBed) { const w = roomOfXY(p.x, p.y); if (w === rm || (w && hyp(p.x - r.x, p.y - r.y) < 6)) { n++; today(p, 'reminder', st.msg + ' (' + r.id + ')'); } }
-      if (n || T.origin === 'user') log('task', r.id + ' in the ' + rm.name + ': "' + st.msg + '" (' + n + ' resident' + (n === 1 ? '' : 's') + ' nearby).');
+      if (n || T.origin === 'user') { say(r, st.msg); log('task', r.id + ' in the ' + rm.name + ': "' + st.msg + '" (' + n + ' resident' + (n === 1 ? '' : 's') + ' nearby).'); }
       return true;
     }
   },
@@ -1641,8 +1717,8 @@ const STEP = {
       const q = P(st.person);
       if (st.who === 'nurse_med') {
         const n = nearestStaff('nurse', q.x, q.y);
-        if (n) giveJob(n, { person: q, dur: 45, prio: 1, label: 'medication', onDone: () => { log('handoff', n.name + ' gave ' + q.name + ' the morning medication (robot reminded only).'); today(q, 'meds', 'Medication given by ' + n.name); } });
-        log('handoff', r.id + ' notifies ' + (n ? n.name : 'the nurse') + ': ' + q.name + ' is ready for medication in the ' + whereName(q) + '.');
+        if (n) giveJob(n, { person: q, dur: 45, prio: 1, label: 'medication', onArrive: s => log('handoff', s.name + ' is with ' + q.name + ' with the morning medication.'), onDone: () => { log('handoff', n.name + ' gave ' + q.name + ' the morning medication (robot reminded only).'); today(q, 'meds', 'Medication given by ' + n.name); } });
+        log('handoff', r.id + ' notifies ' + (n ? n.name : 'the nurse') + ': ' + q.name + ' is ready for medication in ' + (/^(Room \d|the )/.test(whereName(q)) ? '' : 'the ') + whereName(q) + '.');
       } else if (st.who === 'fall') {
         const n = nearestStaff('nurse', q.x, q.y), a = nearestStaff('aide', q.x, q.y);
         const ack = [n, a].filter(s => s && s.job && s.job.label).map(s => s.name + ' acknowledges and hands over "' + s.job.label + '" first');
@@ -1672,8 +1748,25 @@ const STEP = {
       if (S.t - st._t0 < 4) return false;
       const q = P(st.person);
       if (!q.ar) { st._why = q.ar === false ? 'AR visits are not consented in ' + q.name + '\'s care plan' : 'no AR consent on file for ' + q.name; return 'fail'; }
-      log('handoff', 'Consent check: AR family visits consented in ' + q.name + '\'s care plan; ' + q.name + ' says yes today. Remote family member has checked in.');
-      today(q, 'family', 'Consent confirmed for AR family call');
+      log('handoff', 'Consent check: AR family visits consented in ' + q.name + '\'s care plan. ' + r.id + ' will also ask ' + callName(q) + ' in person.');
+      today(q, 'family', 'Care-plan consent for AR family call checked');
+      return true;
+    }
+  },
+  ask: {
+    start(r, st, T) {
+      const q = P(st.person);
+      if (!q || !q.present || q.fallen || q.state === 'asleep' || (q.inBed && isQuiet())) { st._skip = 1; return; }
+      const when = T.deadline != null && T.deadline > S.t + 30 ? ' at ' + fmtClock(S.start + T.deadline) : ' now';
+      const line = callName(q) + ', your family would like to see you by AR' + when + '. Would you like to go to the Family Room?';
+      say(r, line); log('task', r.id + ' asks ' + q.name + ': "' + line + '"');
+    },
+    tick(r, st, T) {
+      if (st._skip) return true;
+      const q = P(st.person); r.phase = 'Verify'; r.state = 'assisting'; if (q) r.h = Math.atan2(q.y - r.y, q.x - r.x);
+      if (S.t - st._t0 < 5) return false;
+      log('handoff', q.name + ' says yes today. ' + r.id + ' will walk with ' + callName(q) + ' to the Family Room.');
+      today(q, 'family', 'Said yes to the AR family call (' + r.id + ')');
       return true;
     }
   },
@@ -1686,6 +1779,7 @@ const STEP = {
       r.escortee = q; r.escortArrived = false;
       const drop = findSpot(dest.x, dest.y, R_ROBOT + q.r + GAP_HARD + 0.45, 4.2, r, { room: RK[st.dest] ? st.dest : null }) || findSpot(dest.x, dest.y, 1.3, 6, r, {});
       st._drop = drop; if (drop) navTo(r, drop.x, drop.y); else r.escortArrived = true;
+      if (!q.wandering && !isQuiet()) say(r, 'Shall we go together, ' + callName(q) + '? I will keep to your pace.');
       log('task', r.id + ' escorts ' + q.name + ' to ' + placeName(st.dest) + (q.mob === 'walker' ? ' at walker pace' : q.mob === 'wheelchair' ? ' at wheelchair pace' : '') + '.');
     },
     tick(r, st, T) {
@@ -1721,10 +1815,14 @@ const STEP = {
         const q = P(st.person);
         if (q) { q.ov = { key: 'hold', tag: T.id, until: st._end + 5 }; q.goalKey = 'ov:hold:' + T.id; q.path = null; if (q.state === 'walking') q.state = 'standing'; st._parts = [q.id]; }
         if (st.kind === 'ar') { log('safety', 'AR presence session started: ' + q.name + ' with a remote family member, ' + Math.round(st.minutes) + ' min. Haptic hand-hold through ' + r.id + '\'s hand.', true); today(q, 'family', 'AR family call started (' + r.id + ')'); }
-        else log('task', r.id + ' starts a ' + st.kind + ' with ' + q.name + ' (' + Math.round(st.minutes) + ' min).');
+        else { const line = 'Hello ' + callName(q) + ', may I sit with you for a while?'; say(r, line); log('task', r.id + ' starts a ' + st.kind + ' with ' + q.name + ' (' + Math.round(st.minutes) + ' min): "' + line + '"'); }
+        if (st.kind === 'ar' && q) say(r, callName(q) + ', your family is here with us now.');
       } else {
         st._parts = inviteToSession(st, T, st.room, st.max || 7);
-        log('task', r.id + ' leads a ' + st.kind + ' session in the ' + RK[st.room].name + ': ' + st._parts.length + ' residents invited, ' + Math.round(st.minutes) + ' min.', true);
+        const c = clockNow(), part = c < HM(12) ? 'morning' : c < HM(18) ? 'afternoon' : 'evening';
+        const line = st.kind === 'reminiscence' ? 'Good ' + part + ', everyone. Who remembers the first song they danced to?' : 'Good ' + part + ', everyone. Shall we start with a song you know?';
+        say(r, line);
+        log('task', r.id + ' leads a ' + st.kind + ' session in the ' + RK[st.room].name + ': ' + st._parts.length + ' residents invited, ' + Math.round(st.minutes) + ' min. "' + line + '"', true);
       }
     },
     tick(r, st, T) {
@@ -1766,7 +1864,7 @@ const STEP = {
     tick(r, st, T) {
       const q = P(st.person); r.h = Math.atan2(q.y - r.y, q.x - r.x);
       r.phase = st._staffAt ? 'Verify' : 'Perceive'; r.state = st._staffAt ? 'assisting' : 'waiting for staff'; r.fx = 'alert';
-      if (S.t >= st._next) { st._next = S.t + 22; const line = CALM_LINES[(st._said || 0) % CALM_LINES.length]; say(r, line); if (!st._said) log('safety', r.id + ' to ' + q.name + ': "' + line + '"'); st._said = (st._said || 0) + 1; }
+      if (S.t >= st._next) { st._next = S.t + 22; const line = st._said ? CALM_LINES[st._said % CALM_LINES.length] : 'I am here, ' + callName(q) + '. A nurse is on the way. Please stay still.'; say(r, line); if (!st._said) log('safety', r.id + ' to ' + q.name + ': "' + line + '"'); st._said = (st._said || 0) + 1; }
       if (!st._staffAt) {
         const s = staffNear(q, 1.9);
         if (s) {
@@ -1797,7 +1895,7 @@ const STEP = {
     tick(r, st, T) {
       const q = P(st.person); r.phase = 'Verify'; r.state = 'waiting for staff';
       const s = staffNear(q, 2.4) || staffNear(r, 2.4);
-      if (s && !st._s) { st._s = S.t; log('handoff', r.id + ' hands ' + q.name + ' over to ' + s.name + ' with a short summary.'); }
+      if (s && !st._s) { st._s = S.t; const line = 'Thank you for walking with me, ' + callName(q) + '.'; say(r, line); log('handoff', r.id + ' hands ' + q.name + ' over to ' + s.name + ' with a short summary: "' + line + '"'); }
       if (st._s && S.t - st._s >= 5) return true;
       if (S.t - st._t0 > 240) { T.note = 'staff not on scene after 4 min; resident settled and logged'; log('alert', q.name + ' is settled but no staff member has arrived yet: escalated to the ' + (isQuiet() ? 'night nurse' : 'nurse') + '.'); return true; }
       return false;
@@ -1844,6 +1942,7 @@ const STEP = {
       }
       if (st._sub === 'serve') {
         r.phase = 'Verify'; const q = P(st._q); r.h = Math.atan2(q.y - r.y, q.x - r.x);
+        if (st._sq !== st._q + ':' + st._st) { st._sq = st._q + ':' + st._st; say(r, 'Your ' + st.meal + ', ' + callName(q) + '. Enjoy.'); }
         if (S.t - st._st >= 6) {
           q.meals[st.meal] = 'served'; st._carry--; st._served++; T.staffMin += 1;
           today(q, 'meal', MEAL_NAME[st.meal] + ' served by ' + r.id);
@@ -1880,7 +1979,7 @@ const STEP = {
       }
       if (st._sub === 'go') {
         r.phase = 'Act'; const q = P(st._list[st._k]); const res = navTick(r, r.speed);
-        if (res === 'arrived') { if (hyp(q.x - r.x, q.y - r.y) > R_ROBOT + q.r + GAP_HARD + 3) { st._sub = 'next'; } else { st._sub = 'offer'; st._o = S.t; } }
+        if (res === 'arrived') { if (hyp(q.x - r.x, q.y - r.y) > R_ROBOT + q.r + GAP_HARD + 3) { st._sub = 'next'; } else { st._sub = 'offer'; st._o = S.t; if (q.state !== 'asleep' && !isQuiet()) say(r, 'Would you like some ' + (st.item || 'water') + ', ' + callName(q) + '?'); } }
         else if (S.t - st._g0 > 150 || q.state === 'walking' || r.blockedT > 15) { st._k++; st._sub = 'next'; }
         return false;
       }
@@ -1953,7 +2052,7 @@ function T_ar(q, startClock, minutes) {
   return {
     intent: 'ar_call', item: 'AR family presence', from: whereName(q), to: 'Family Room', title: 'AR family call for ' + q.name, person: q.id, priority: 'routine',
     deadline: startClock != null ? simTFor(startClock) : null, notBefore: startClock != null ? Math.max(S.t, simTFor(startClock) - 420) : null,
-    steps: [{ t: 'consent', person: q.id, label: 'Check AR consent in the care plan, ask the resident' }, { t: 'goto', to: { person: q.id }, label: 'Go to ' + q.name },
+    steps: [{ t: 'consent', person: q.id, label: 'Check AR consent in the care plan' }, { t: 'goto', to: { person: q.id }, label: 'Go to ' + q.name }, { t: 'ask', person: q.id, label: 'Ask ' + q.name + ' in person' },
       { t: 'escort', person: q.id, dest: 'family', stay: 3600, label: 'Escort ' + q.name + ' to the Family Room' }, { t: 'goto', to: { spot: 'famRobot' }, label: 'Take position beside ' + q.name }, { t: 'wait', until: 'deadline', person: q.id, dur: 0, label: 'Wait with ' + q.name + ' until the family member joins' },
       { t: 'session', kind: 'ar', room: 'family', person: q.id, minutes: minutes || 20, label: 'AR presence with haptic hand-hold (' + (minutes || 20) + ' min)' },
       { t: 'escort', person: q.id, dest: back, label: 'Walk ' + q.name + ' back to ' + placeName(back) }],
@@ -2088,7 +2187,7 @@ function routineDay(skipBefore) {
     const by = {}; S.robots.forEach(r => { by[r.id] = r.queue.filter(T => T.intent === 'check').length; });
     log('task', rooms.length + ' wake-up check-ins auctioned (cost = travel + queue + battery): ' + Object.keys(by).filter(k => by[k]).map(k => k + ' ' + by[k]).join(', ') + '.', true);
   });
-  ev(HM(7, 40), () => { ['R4', 'R8', 'R11'].forEach((id, i) => { const a = S.people.find(p => p.id === (i === 1 ? 'S3' : 'S2')); const q = P(id); if (a && q.present) giveJob(a, { person: q, dur: 70, prio: 1, label: 'morning care' }); }); });
+  ev(HM(7, 38), () => { ['R4', 'R8', 'R11'].forEach((id, i) => { const a = S.people.find(p => p.id === (i === 1 ? 'S3' : 'S2')); const q = P(id); if (a && q.present) giveJob(a, { person: q, dur: 70, prio: 1, label: 'morning care', onArrive: s => log('system', s.name + ' is with ' + q.name + ' for morning care (' + whereName(q) + ').') }); }); log('system', 'Morning care: Aide 1 and Aide 2 help Ilse K., Grace O. and Frank D. get up. Hands-on care stays with staff.'); });
   ev(HM(7, 58), () => newTask(T_meal('breakfast', 40), { pin: 'SERVE-1' }));
   ev(HM(8, 20), () => { ['R3', 'R11', 'R10'].forEach(id => { const q = P(id); if (q.present && !q.inBed) newTask(T_medRem(q), { logBids: id === 'R3' }); }); });
   ev(HM(9, 0), () => newTask(T_hround(['lounge', 'library', 'court', 'corrN'], 6), { pin: 'ROUND-1' }));
@@ -2179,12 +2278,15 @@ function holdAt(q, cell, minutes, tag) {
 const SCN = {
   'morning-routine': {
     name: 'Morning routine', start: HM(7, 30), salt: 101, span: 3 * 3600,
-    caption: 'Watch 12 wake-up check-ins get auctioned, then breakfast service and medication reminders.',
-    short: 'Watch the wake-up check-ins get auctioned.',
+    caption: 'Watch 12 wake-up check-ins get auctioned, then a medication reminder, a call-button request and breakfast service.',
+    short: 'Watch wake-up check-ins, a medication reminder and a call request.',
     markers: [[HM(7, 30, 15), 'Wake-up check-ins', true], [HM(7, 58), 'Breakfast service'], [HM(8, 20), 'Medication reminders'], [HM(9, 0), 'Hydration round'], [HM(9, 45), 'Escorts to 10:00'], [HM(10, 0), 'Music session', true]],
     setup() {
       placeRobot('CARE-1', 'pad', 97); placeRobot('CARE-2', 'pad', 92); placeRobot('SERVE-1', 'pad', 95); placeRobot('ROUND-1', 'pad', 84);
       routineDay(0);
+      /* two scripted moments early in the morning: a medication reminder (the robot reminds, the nurse gives it) and a call-button request */
+      at(HM(7, 34), () => { const q = P('R1'); if (q.present && !q.inBed && !q.fallen) newTask(T_medRem(q)); });
+      at(HM(7, 40, 30), () => { const q = P('R5'); if (q.present && !q.inBed && !q.fallen) { log('task', 'Request via call button (' + whereName(q) + '): ' + q.name + ' would like some tea.'); newTask(T_deliver('tea', q), { title: 'Bring tea to ' + q.name + ' (request)' }); } });
     }
   },
   'fall-response': {
@@ -2569,13 +2671,17 @@ function command(text) {
 const $ = id => document.getElementById(id);
 const cv = $('map'), ctx = cv.getContext('2d');
 const mapwrap = $('mapwrap'), mapcard = $('mapcard');
-const PADT = 36, PADB = 22, PADX = 10;
-let SCALE = 10, OX = PADX, OY = PADT, CW = 300, CH = 200, DPR = 1, staticCv = null;
+let PADT = 36; const PADB = 18, PADX = 10; /* Fit padding (css px): the chip row and view buttons above the plan (PADT grows with a two-line caption), a little air below */
+const TB = 1.5;                        /* the building texture covers the plan plus a 1.5 m border */
+const TEX_MAX = 48;                    /* texture resolution cap (px per m) */
+const ZMAX = 5;
+let SCALE = 10, OX = PADX, OY = PADT, CW = 300, CH = 200, DPR = 1, FIT = 10;
+const cam = { x: W / 2, y: H / 2, z: 1 }, camT = { x: W / 2, y: H / 2, z: 1, k: 6 };
+let follow = false, camStill = 0, wclock = 0, texFit = null, texHi = null, lightEve = null, lightNight = null;
 const mqRM = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
 let RM = !!(mqRM && mqRM.matches);
 if (mqRM && mqRM.addEventListener) mqRM.addEventListener('change', e => { RM = e.matches; });
 const ROOM_FILL = { resident: '#151a2d', clinical: '#0f1c27', service: '#10131f', dock: '#121428', corridor: '#0d1120', garden: '#0e231c', quiet: '#151a2c', lounge: '#181a31', family: '#171a38', hall: '#161838', dining: '#1b1829', reception: '#121a2c' };
-const STATIC_LABELS = [];
 const ROOM_SHORT = { staff: 'STAFF', wellness: 'WELLNESS', laundry: 'LAUNDRY', dock: 'DOCK', staffroom: 'STAFF RM', family: 'FAMILY (AR)', court: 'COURTYARD', hall: 'HALL', dining: 'DINING', reception: 'RECEPT.', storage: 'STORE', library: 'LIBRARY', lounge: 'LOUNGE', servery: 'SERVERY' };
 const ROOM_LABEL = { staff: 'STAFF STATION', wellness: 'WELLNESS (NURSE)', laundry: 'LAUNDRY', dock: 'ROBOT DOCK', staffroom: 'STAFF ROOM', court: 'GARDEN COURTYARD', library: 'LIBRARY', storage: 'STORAGE', lounge: 'LOUNGE', family: 'FAMILY ROOM (AR)', hall: 'COMMUNITY HALL', dining: 'DINING ROOM', servery: 'SERVERY', reception: 'RECEPTION' };
 const OPENING = new Uint8Array(N);
@@ -2584,14 +2690,62 @@ for (let x = 56; x <= 60; x++) OPENING[IDX(x, 32)] = 1;
 function isWallC(x, y) { if (x < 0 || y < 0 || x >= W || y >= H) return false; return grid[y * W + x] === WALL; }
 function isGapC(x, y) { if (x < 0 || y < 0 || x >= W || y >= H) return false; const c = y * W + x; return grid[c] === DOOR || grid[c] === EXIT || OPENING[c] === 1; }
 function rrect(g, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+const ROOM_TINY = { wellness: 'NURSE', staffroom: 'STAFF', reception: 'RECEPT.' };
 const SX = x => OX + x * SCALE, SY = y => OY + y * SCALE;
-function drawStatic() {
-  staticCv = document.createElement('canvas');
-  staticCv.width = Math.round(CW * DPR); staticCv.height = Math.round(CH * DPR);
-  const g = staticCv.getContext('2d');
-  g.setTransform(DPR, 0, 0, DPR, 0, 0);
-  g.fillStyle = '#070912'; g.fillRect(0, 0, CW, CH);
-  g.save(); g.translate(OX, OY); g.scale(SCALE, SCALE);
+const MC = document.createElement('canvas').getContext('2d'), TWC = new Map();
+function textW(font, t) { const k = font + '|' + t; let w = TWC.get(k); if (w === undefined) { MC.font = font; w = MC.measureText(t).width; if (TWC.size > 3000) TWC.clear(); TWC.set(k, w); } return w; }
+function hexA(hex, a) { const n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; }
+function lerpPos(a, al) { return { x: a.px + (a.x - a.px) * al, y: a.py + (a.y - a.py) * al }; }
+
+/* ------------------------------------------------------------------ camera (x, y in metres, zoom 1 = Fit) */
+function viewC() { return { x: CW / 2, y: PADT + (CH - PADT - PADB) / 2 }; }
+function clampCam(c) { /* the plan never leaves the view: at most a margin beyond its edge, growing from 0 at Fit */
+  c.z = clamp(c.z, 1, ZMAX);
+  const s = FIT * c.z, hw = (CW / 2 - PADX) / s, hh = (CH - PADT - PADB) / 2 / s, k = clamp((c.z - 1) / 0.6, 0, 1);
+  const mx = (2.5 + 0.3 * hw) * k, my = (2.5 + 0.3 * hh) * k;
+  const ax = hw - mx, bx = W + mx - hw, ay = hh - my, by = H + my - hh;
+  c.x = ax >= bx ? W / 2 : clamp(c.x, ax, bx);
+  c.y = ay >= by ? H / 2 : clamp(c.y, ay, by);
+}
+function applyCam() {
+  clampCam(cam);
+  SCALE = FIT * cam.z;
+  const vc = viewC();
+  OX = vc.x - cam.x * SCALE; OY = vc.y - cam.y * SCALE;
+  if (camStill > 0.05 || cam.z === 1) { /* at rest the texture origin sits on a device pixel, so the plan stays crisp */
+    OX = Math.round((OX - TB * SCALE) * DPR) / DPR + TB * SCALE;
+    OY = Math.round((OY - TB * SCALE) * DPR) / DPR + TB * SCALE;
+  }
+  const ta = cam.z > 1.02 ? 'none' : 'pan-y';
+  if (cv.style.touchAction !== ta) cv.style.touchAction = ta;
+}
+function camTick(dt) {
+  if (TR && TR.camFn) { const t = TR.camFn(); if (t) { camT.x = t.x; camT.y = t.y; camT.z = t.z; } }
+  else if (follow) { const r = RBY[selRobot]; if (r) { camT.x = r.x; camT.y = r.y; } }
+  clampCam(camT);
+  const a = RM ? 1 : 1 - Math.exp(-(camT.k || 6) * dt), lz = Math.log(cam.z);
+  cam.z = Math.exp(lz + (Math.log(camT.z) - lz) * a);
+  cam.x += (camT.x - cam.x) * a; cam.y += (camT.y - cam.y) * a;
+  if (Math.abs(cam.z - camT.z) < 2e-3 && Math.abs(cam.x - camT.x) < 0.02 && Math.abs(cam.y - camT.y) < 0.02) { cam.x = camT.x; cam.y = camT.y; cam.z = camT.z; camStill += dt; }
+  else camStill = 0;
+  applyCam();
+}
+function setCamAt(wx, wy, sx, sy, z) { /* put world point (wx, wy) under screen point (sx, sy) at zoom z, at once */
+  z = clamp(z, 1, ZMAX); const s = FIT * z, vc = viewC();
+  const c = { x: wx - (sx - vc.x) / s, y: wy - (sy - vc.y) / s, z };
+  clampCam(c);
+  camT.x = cam.x = c.x; camT.y = cam.y = c.y; camT.z = cam.z = c.z; camT.k = 8; camStill = 0;
+  applyCam();
+}
+function zoomBy(f) { camT.z = clamp(camT.z * f, 1, ZMAX); camT.k = 8; }
+function setFollow(v) { follow = !!v; $('zfol').setAttribute('aria-pressed', String(follow)); if (follow) { camT.z = Math.max(camT.z, 2.2); camT.k = 4; } }
+function fitView(jump) {
+  setFollow(false); camT.x = W / 2; camT.y = H / 2; camT.z = 1; camT.k = 6;
+  if (jump) { cam.x = W / 2; cam.y = H / 2; cam.z = 1; camStill = 0; applyCam(); }
+}
+
+/* ------------------------------------------------------------------ static building texture (world space, re-rendered only on resize or deep zoom) */
+function paintBuilding(g) {
   // building slab and soft shadow
   g.fillStyle = 'rgba(0,0,0,.35)'; rrect(g, 0.2, 0.6, W - 0.4, H - 0.6, 0.6); g.fill();
   g.fillStyle = '#0a0d18'; g.fillRect(0.5, 0.5, W - 1, H - 1);
@@ -2661,39 +2815,30 @@ function drawStatic() {
   // main exit (locked)
   g.fillStyle = 'rgba(245,176,65,.16)'; g.fillRect(61, 42.75, 3, 0.75);
   g.strokeStyle = '#f5b041'; g.lineWidth = 0.18; g.setLineDash([0.35, 0.2]); g.beginPath(); g.moveTo(61, 43.5); g.lineTo(64, 43.5); g.stroke(); g.setLineDash([]);
-  g.restore();
-  // labels (screen space, crisp)
-  STATIC_LABELS.length = 0;
-  const fs = clamp(SCALE * 0.82, 7.5, 11);
-  g.textBaseline = 'top'; g.textAlign = 'left';
-  for (const rm of ROOMS) {
-    const lab = ROOM_LABEL[rm.key]; if (!lab) continue;
-    g.font = '700 ' + fs + 'px Inter,system-ui,sans-serif';
-    g.fillStyle = rm.key === 'court' ? 'rgba(170,230,200,.55)' : rm.key === 'family' ? 'rgba(153,246,228,.6)' : 'rgba(196,205,230,.5)';
-    let lx = SX(rm.x0 - 0.1), ly = SY(rm.y0 - 0.15);
-    if (rm.key === 'family') lx = SX(rm.x0 + 4.4), ly = SY(rm.y0 + 5.0);
-    if (rm.key === 'court') lx = SX(rm.x0 + 7.6), ly = SY(rm.y0 + 0.2);
-    if (rm.key === 'lounge') lx = SX(rm.x0 + 2.2);
-    if (rm.key === 'hall') lx = SX(rm.x0 + 1.2), ly = SY(rm.y0 + 7.35);
-    if (rm.key === 'dining') lx = SX(rm.x0 + 6.6), ly = SY(rm.y0 + 3.2);
-    if (rm.key === 'reception') lx = SX(rm.x0 + 1.2), ly = SY(rm.y0 + 6.2);
-    if (rm.key === 'storage') ly = SY(rm.y0 + 2.6);
-    if (rm.key === 'dock') ly = SY(rm.y1 + 0.75) - fs;
-    const maxW = SX(rm.x1 + 0.85) - lx - 3;
-    let t = lab, f = fs;
-    while (g.measureText(t).width > maxW && f > 6.5) { f -= 0.5; g.font = '700 ' + f + 'px Inter,system-ui,sans-serif'; }
-    if (g.measureText(t).width > maxW) { t = ROOM_SHORT[rm.key] || lab; f = fs; g.font = '700 ' + f + 'px Inter,system-ui,sans-serif'; while (g.measureText(t).width > maxW && f > 6.5) { f -= 0.5; g.font = '700 ' + f + 'px Inter,system-ui,sans-serif'; } }
-    if (g.measureText(t).width <= maxW + 2) { g.fillText(t, lx, ly); STATIC_LABELS.push([lx, ly, lx + g.measureText(t).width, ly + f + 2]); }
-  }
-  g.font = '650 ' + clamp(SCALE * 0.78, 7, 10.5) + 'px Inter,system-ui,sans-serif';
-  g.fillStyle = 'rgba(245,195,139,.62)'; g.textAlign = 'center';
-  const roomW = SX(4.6) - SX(0), fitsLong = g.measureText('Room 12').width <= roomW;
-  for (let i = 1; i <= 12; i++) { const rr = RESROOM['r' + i]; g.fillText(fitsLong ? 'Room ' + i : String(i), SX(rr.a + 2.1), SY(rr.north ? 4.95 : 10.95)); }
-  g.fillStyle = 'rgba(245,176,65,.85)'; g.font = '700 ' + clamp(SCALE * 0.72, 7, 10) + 'px Inter,system-ui,sans-serif'; g.textAlign = 'right'; g.textBaseline = 'alphabetic';
-  g.fillText('MAIN EXIT (locked, staff release)', SX(60.6), SY(43.45));
-  g.textAlign = 'right'; g.fillStyle = 'rgba(151,161,184,.55)'; g.font = '600 ' + clamp(SCALE * 0.7, 7, 9.5) + 'px Inter,system-ui,sans-serif';
-  g.fillText('1 grid square = 1 m', SX(72), SY(44) + clamp(SCALE * 0.9, 9, 13)); g.textAlign = 'left';
 }
+function makeTex(ts) {
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.ceil((W + 2 * TB) * ts)); c.height = Math.max(1, Math.ceil((H + 2 * TB) * ts));
+  const g = c.getContext('2d');
+  g.setTransform(ts, 0, 0, ts, TB * ts, TB * ts);
+  paintBuilding(g);
+  return { c, ts };
+}
+const TEX_MAX_PX = 6e6; /* pixel ceiling of the zoom texture: keeps its one-off build short on browsers without GPU raster */
+function texCap() { return Math.min(TEX_MAX, Math.sqrt(TEX_MAX_PX / ((W + 2 * TB) * (H + 2 * TB)))); }
+function texHiTs() { return Math.min(texCap(), FIT * DPR * 3.24); } /* sharp up to about 3x zoom (tours stay at or below 2.6x) */
+function pickTex() {
+  const need = SCALE * DPR;
+  if (need <= texFit.ts * 1.08) return texFit;
+  if (!texHi) texHi = makeTex(Math.max(texHiTs(), Math.min(texCap(), need * 1.1)));
+  else if (need > texHi.ts * 1.15 && texHi.ts < texCap() && camStill > 0.3) texHi = makeTex(Math.min(texCap(), need * 1.1));
+  return texHi;
+}
+let texIdle = 0;
+function prebuildTex() { /* build the zoom texture while the page is idle after a layout, not in the frame of the first deep zoom */
+  texIdle = 0; if (texHi || !texFit) return; const ts = texHiTs(); if (ts > texFit.ts * 1.08) texHi = makeTex(ts);
+}
+function scheduleTex() { if (texIdle) return; texIdle = 1; if ('requestIdleCallback' in window) requestIdleCallback(prebuildTex, { timeout: 2000 }); else setTimeout(prebuildTex, 600); }
 function drawFurn(g, f) {
   const x = f.x0, y = f.y0, w = f.x1 - f.x0 + 1, h = f.y1 - f.y0 + 1, k = f.kind;
   const box = (col, ins, rad) => { g.fillStyle = col; rrect(g, x + ins, y + ins, w - 2 * ins, h - 2 * ins, rad); g.fill(); };
@@ -2755,32 +2900,271 @@ function drawSeat(g, s) {
   g.fillStyle = '#323659'; rrect(g, x + 0.22, y + 0.22, 0.56, 0.56, 0.12); g.fill();
 }
 
-/* dynamic layer */
-let selRobot = 'CARE-1', selPerson = null, hoverWorld = null;
-function lerpPos(a, al) { return { x: a.px + (a.x - a.px) * al, y: a.py + (a.y - a.py) * al }; }
-function nightLevel() {
-  const c = clockNow();
-  if (c >= HM(21, 30) || c < HM(6, 30)) return 1;
-  if (c >= HM(21)) return (c - HM(21)) / 1800;
-  if (c < HM(7)) return 1 - (c - HM(6, 30)) / 1800;
-  return 0;
-}
-function hexA(hex, a) { const n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; }
-function draw(al, nowMs) {
-  if (!S || !staticCv) return;
-  const g = ctx, wt = nowMs / 1000;
-  g.setTransform(DPR, 0, 0, DPR, 0, 0);
-  g.clearRect(0, 0, CW, CH);
-  g.drawImage(staticCv, 0, 0, CW, CH);
-  g.save(); g.translate(OX, OY); g.scale(SCALE, SCALE);
-  // night
-  const nl = nightLevel();
-  if (nl > 0) {
-    g.fillStyle = 'rgba(2,4,14,' + (0.38 * nl).toFixed(3) + ')'; g.fillRect(0, 0, W, H);
-    g.fillStyle = 'rgba(2,4,14,' + (0.22 * nl).toFixed(3) + ')';
-    for (let i = 1; i <= 12; i++) { const rm = RK['r' + i]; g.fillRect(rm.x0 - 0.5, rm.y0 - 0.5, rm.x1 - rm.x0 + 2, rm.y1 - rm.y0 + 2); }
+/* ------------------------------------------------------------------ exterior backdrop (vector, every frame, so it reaches every edge) */
+const TREES = (function () {
+  const rr = mulberry32(4242), out = []; let guard = 0;
+  while (out.length < 48 && guard++ < 4000) {
+    const x = -11 + rr() * (W + 22), y = -11 + rr() * (H + 22);
+    const d = Math.max(Math.max(-x, 0, x - W), Math.max(-y, 0, y - H));
+    if (d < 2.4 || d > 10) continue;
+    if (x > 51 && x < 74 && y > H - 1) continue; /* entrance path and drop-off */
+    if (out.some(t => hyp(t.x - x, t.y - y) < 2.6)) continue;
+    out.push({ x, y, r: 0.9 + rr() * 0.7 });
   }
-  // session effects
+  return out;
+})();
+function drawBackdrop(g) {
+  g.fillStyle = '#0a0d16'; g.fillRect(0, 0, CW, CH);
+  g.fillStyle = 'rgba(46,120,82,.09)'; rrect(g, SX(-11), SY(-11), (W + 22) * SCALE, (H + 22) * SCALE, 3 * SCALE); g.fill();
+  // site grid, 4 m
+  g.strokeStyle = 'rgba(140,160,210,.05)'; g.lineWidth = 1; g.beginPath();
+  for (let x = Math.floor(-OX / SCALE / 4) * 4; x <= (CW - OX) / SCALE; x += 4) { const X = Math.round(SX(x)) + 0.5; g.moveTo(X, 0); g.lineTo(X, CH); }
+  for (let y = Math.floor(-OY / SCALE / 4) * 4; y <= (CH - OY) / SCALE; y += 4) { const Y = Math.round(SY(y)) + 0.5; g.moveTo(0, Y); g.lineTo(CW, Y); }
+  g.stroke();
+  // entrance path and drop-off loop south of the main exit
+  g.fillStyle = 'rgba(165,175,200,.10)'; g.fillRect(SX(60.8), SY(H - 0.3), 3.4 * SCALE, 6.6 * SCALE);
+  g.strokeStyle = 'rgba(165,175,200,.15)'; g.lineWidth = Math.max(1, 0.5 * SCALE); rrect(g, SX(53.5), SY(H + 6), 18 * SCALE, 5.2 * SCALE, 2.6 * SCALE); g.stroke();
+  for (const t of TREES) {
+    const X = SX(t.x), Y = SY(t.y), R = t.r * SCALE;
+    if (X < -R || Y < -R || X > CW + R || Y > CH + R) continue;
+    g.fillStyle = 'rgba(22,64,44,.6)'; g.beginPath(); g.arc(X, Y, R, 0, 7); g.fill();
+    g.fillStyle = 'rgba(54,130,90,.32)'; g.beginPath(); g.arc(X - R * 0.22, Y - R * 0.22, R * 0.58, 0, 7); g.fill();
+  }
+  if (SCALE >= 14) {
+    g.font = '600 ' + clamp(SCALE * 0.55, 10, 12) + 'px Inter,system-ui,sans-serif'; g.fillStyle = 'rgba(170,180,205,.55)'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('Drop-off', SX(62.5), SY(H + 8.6)); g.textAlign = 'left';
+  }
+}
+
+/* ------------------------------------------------------------------ ambient light by time of day */
+function darkness() {
+  const c = clockNow(), seg = (a, b, va, vb) => va + (vb - va) * clamp((c - a) / (b - a), 0, 1);
+  if (c < HM(6, 30) || c >= HM(21, 30)) return 0.8;
+  if (c < HM(7, 30)) return seg(HM(6, 30), HM(7, 30), 0.8, 0.12);
+  if (c < HM(9)) return seg(HM(7, 30), HM(9), 0.12, 0);
+  if (c < HM(17, 30)) return 0;
+  if (c < HM(20, 30)) return seg(HM(17, 30), HM(20, 30), 0, 0.35);
+  return seg(HM(20, 30), HM(21, 30), 0.35, 0.8);
+}
+const LM_PAD = 20, LM_S = 4;
+function makeLightMap(evening) {
+  const c = document.createElement('canvas');
+  c.width = (W + 2 * LM_PAD) * LM_S; c.height = (H + 2 * LM_PAD) * LM_S;
+  const g = c.getContext('2d');
+  g.fillStyle = '#02040d'; g.fillRect(0, 0, c.width, c.height);
+  g.setTransform(LM_S, 0, 0, LM_S, LM_PAD * LM_S, LM_PAD * LM_S);
+  g.globalCompositeOperation = 'destination-out';
+  const pool = (x, y, r, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(0,0,0,' + a + ')'); gr.addColorStop(0.55, 'rgba(0,0,0,' + (a * 0.55).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); };
+  for (let x = 4; x <= 70; x += 6) { pool(x, 8, 2.9, 0.62); pool(x, 30, 2.9, 0.56); }
+  for (const y of [13, 19, 25]) { pool(32, y, 2.5, 0.5); pool(63, y, 2.5, 0.5); }
+  pool(34, 3.2, 4.4, 0.85); pool(41, 3, 3.4, 0.6); pool(58.5, 37.5, 6, 0.65); pool(62.5, 42.2, 3.2, 0.8); pool(58, 2.8, 3.4, 0.5); pool(2.6, 21.5, 3.2, 0.4);
+  for (const w of STROLL) pool(w.x, w.y, 2, 0.4);
+  pool(48, 19, 2.4, 0.4);
+  if (evening) {
+    for (const k of ['lounge', 'family', 'hall', 'dining', 'library', 'servery', 'reception', 'wellness', 'staffroom']) { const rm = RK[k]; pool(rm.cx, rm.cy, Math.max(rm.x1 - rm.x0, rm.y1 - rm.y0) * 0.62 + 1, 0.72); }
+    for (let i = 1; i <= 12; i++) { const rr = RESROOM['r' + i]; pool(rr.a + 2, rr.north ? 3 : 13, 2.8, 0.5); }
+  }
+  return c;
+}
+function drawLight(g, d) {
+  if (d < 0.004) return;
+  if (!lightEve) { lightEve = makeLightMap(true); lightNight = makeLightMap(false); }
+  const x = SX(-LM_PAD), y = SY(-LM_PAD), w = (W + 2 * LM_PAD) * SCALE, h = (H + 2 * LM_PAD) * SCALE;
+  g.save();
+  g.fillStyle = 'rgba(2,4,13,' + d.toFixed(3) + ')';
+  const y0 = clamp(y, 0, CH), y1 = clamp(y + h, 0, CH);
+  if (y0 > 0) g.fillRect(0, 0, CW, y0);
+  if (y1 < CH) g.fillRect(0, y1, CW, CH - y1);
+  if (x > 0) g.fillRect(0, y0, Math.min(x, CW), y1 - y0);
+  if (x + w < CW) g.fillRect(Math.max(0, x + w), y0, CW - Math.max(0, x + w), y1 - y0);
+  const k = clamp((d - 0.35) / 0.45, 0, 1);
+  if (k < 1) { g.globalAlpha = d * (1 - k); g.drawImage(lightEve, x, y, w, h); }
+  if (k > 0) { g.globalAlpha = d * k; g.drawImage(lightNight, x, y, w, h); }
+  g.globalAlpha = 1; g.globalCompositeOperation = 'lighter';
+  const glow = (wx, wy, r, rgb, a) => { const X = SX(wx), Y = SY(wy), R = r * SCALE, gr = g.createRadialGradient(X, Y, 0, X, Y, R); gr.addColorStop(0, 'rgba(' + rgb + ',' + a.toFixed(3) + ')'); gr.addColorStop(1, 'rgba(' + rgb + ',0)'); g.fillStyle = gr; g.fillRect(X - R, Y - R, 2 * R, 2 * R); };
+  glow(34, 3.2, 3.4, '255,196,130', 0.12 * d); glow(58.5, 37.5, 4.5, '255,206,150', 0.08 * d); glow(62.5, 42.4, 2.4, '245,176,65', 0.2 * d);
+  g.restore();
+}
+const DOOR_MARKS = DOORS.map(d => ({ x: d.x + 0.5, y: d.y + 0.5, horiz: isWallC(d.x - 1, d.y) || isWallC(d.x + 1, d.y) }));
+function drawThresholds(g, d) { /* doors and the main exit stay readable at night */
+  if (d > 0.12) {
+    g.strokeStyle = 'rgba(200,214,240,' + (0.16 + 0.42 * d).toFixed(3) + ')'; g.lineWidth = Math.max(1.3, 0.13 * SCALE); g.lineCap = 'round';
+    g.beginPath(); const L = 0.3 * SCALE;
+    for (const m of DOOR_MARKS) {
+      const X = SX(m.x), Y = SY(m.y); if (X < -10 || Y < -10 || X > CW + 10 || Y > CH + 10) continue;
+      if (m.horiz) { g.moveTo(X - L, Y); g.lineTo(X + L, Y); } else { g.moveTo(X, Y - L); g.lineTo(X, Y + L); }
+    }
+    g.stroke();
+    g.fillStyle = 'rgba(245,176,65,' + (0.3 * d).toFixed(3) + ')'; g.fillRect(SX(61), SY(42.75), 3 * SCALE, 0.75 * SCALE);
+    g.strokeStyle = '#f5b041'; g.lineWidth = Math.max(1.5, 0.18 * SCALE); g.setLineDash([0.35 * SCALE, 0.2 * SCALE]);
+    g.beginPath(); g.moveTo(SX(61), SY(43.5)); g.lineTo(SX(64), SY(43.5)); g.stroke(); g.setLineDash([]);
+  }
+}
+
+/* ------------------------------------------------------------------ screen-space labels, people, robots, speech bubbles */
+let selRobot = 'CARE-1', selPerson = null;
+function personPx(p) { return clamp(p.r * SCALE, 3.8, 10); }
+function robotPx() { return clamp(R_ROBOT * SCALE * 1.4, 6.2, 15); }
+function drawLabels(g) {
+  const out = [];
+  const fs = Math.round(clamp(SCALE * 0.78, 10, 13) * 2) / 2, font = '700 ' + fs + 'px Inter,system-ui,sans-serif';
+  g.textBaseline = 'top'; g.textAlign = 'left';
+  for (const rm of ROOMS) {
+    const lab = ROOM_LABEL[rm.key]; if (!lab) continue;
+    let lx = SX(rm.x0 - 0.1), ly = SY(rm.y0 - 0.15);
+    if (rm.key === 'family') lx = SX(rm.x0 + 4.4), ly = SY(rm.y0 + 8.2); /* low in the room: the AR session happens mid-room */
+    if (rm.key === 'court') lx = SX(rm.x0 + 7.6), ly = SY(rm.y0 + 0.2);
+    if (rm.key === 'lounge') lx = SX(rm.x0 + 2.2);
+    if (rm.key === 'hall') lx = SX(rm.x0 + 1.2), ly = SY(rm.y0 + 7.35);
+    if (rm.key === 'dining') lx = SX(rm.x0 + 6.6), ly = SY(rm.y0 + 3.2);
+    if (rm.key === 'reception') lx = SX(rm.x0 + 1.2), ly = SY(rm.y0 + 6.2);
+    if (rm.key === 'storage') ly = SY(rm.y0 + 2.6);
+    if (rm.key === 'dock') ly = SY(rm.y1 + 0.75) - fs;
+    const maxW = SX(rm.x1 + 0.85) - lx - 3;
+    let t = null, w = 0;
+    for (const c of [lab, ROOM_SHORT[rm.key], ROOM_TINY[rm.key]]) { if (!c) continue; const cw = textW(font, c); if (cw <= maxW) { t = c; w = cw; break; } }
+    g.font = font;
+    g.fillStyle = rm.key === 'court' ? 'rgba(178,240,210,.86)' : rm.key === 'family' ? 'rgba(153,246,228,.92)' : 'rgba(214,222,244,.82)';
+    if (!t && rm.y1 - rm.y0 > rm.x1 - rm.x0) { /* tall narrow room: run the label up its west wall, as on a printed plan */
+      const maxH = (rm.y1 - rm.y0 + 0.6) * SCALE - 6;
+      for (const c of [lab, ROOM_SHORT[rm.key]]) { if (!c) continue; const cw = textW(font, c); if (cw <= maxH) { t = c; w = cw; break; } }
+      if (!t) continue;
+      const rx = SX(rm.x0 - 0.15), ry = SY(rm.y1 + 0.5) - 3;
+      if (rx > CW || rx + fs < 0 || ry < 0 || ry - w > CH) continue;
+      g.save(); g.translate(rx, ry); g.rotate(-Math.PI / 2); g.fillText(t, 0, 0); g.restore();
+      out.push([rx, ry - w, rx + fs + 2, ry]);
+      continue;
+    }
+    if (!t || lx > CW || ly > CH || lx + w < 0 || ly + fs < 0) continue;
+    g.fillText(t, lx, ly); out.push([lx, ly, lx + w, ly + fs + 2]);
+  }
+  const fr = Math.round(clamp(SCALE * 0.74, 10, 12.5) * 2) / 2, fontR = '700 ' + fr + 'px Inter,system-ui,sans-serif';
+  const long = textW(fontR, 'Room 12') <= 4.4 * SCALE;
+  g.font = fontR; g.fillStyle = 'rgba(247,210,168,.9)'; g.textAlign = 'center';
+  for (let i = 1; i <= 12; i++) {
+    const rr = RESROOM['r' + i], x = SX(rr.a + 2.1), y = SY(rr.north ? 4.95 : 10.95);
+    if (x < -40 || x > CW + 40 || y < -20 || y > CH + 20) continue;
+    const t = long ? 'Room ' + i : String(i), w = textW(fontR, t);
+    g.fillText(t, x, y); out.push([x - w / 2, y, x + w / 2, y + fr + 2]);
+  }
+  const fe = Math.round(clamp(SCALE * 0.72, 10, 12) * 2) / 2;
+  g.font = '700 ' + fe + 'px Inter,system-ui,sans-serif'; g.fillStyle = 'rgba(250,190,90,.95)'; g.textAlign = 'right'; g.textBaseline = 'alphabetic';
+  const fontE = '700 ' + fe + 'px Inter,system-ui,sans-serif', exitT = textW(fontE, 'MAIN EXIT (locked, staff release)') <= 19 * SCALE ? 'MAIN EXIT (locked, staff release)' : 'EXIT (locked)';
+  g.fillText(exitT, SX(60.6), SY(43.45));
+  g.textAlign = 'left';
+  return out;
+}
+function drawPerson(g, p, X, Y, rp) {
+  g.globalAlpha = (p.state === 'asleep' || p.inBed) ? 0.55 : 1;
+  const hx = Math.cos(p.h), hy = Math.sin(p.h), nx = -hy, ny = hx;
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  if (p.mob === 'wheelchair') { /* two wheels either side of the seat */
+    g.strokeStyle = '#a3abc4'; g.lineWidth = Math.max(1.7, rp * 0.32);
+    const o = rp + g.lineWidth * 0.5 + 0.8, L = rp * 0.9;
+    g.beginPath();
+    g.moveTo(X + nx * o - hx * L, Y + ny * o - hy * L); g.lineTo(X + nx * o + hx * L, Y + ny * o + hy * L);
+    g.moveTo(X - nx * o - hx * L, Y - ny * o - hy * L); g.lineTo(X - nx * o + hx * L, Y - ny * o + hy * L);
+    g.stroke();
+  } else if (p.mob === 'walker' && !p.inBed && p.state !== 'seated') { /* walker frame in front */
+    g.strokeStyle = '#b3bbd0'; g.lineWidth = Math.max(1.2, rp * 0.22);
+    const f0 = rp + 1, f1 = rp + Math.max(3.2, rp * 0.95), w = Math.max(3.2, rp * 0.85);
+    g.beginPath(); g.moveTo(X + hx * f0 + nx * w, Y + hy * f0 + ny * w); g.lineTo(X + hx * f1 + nx * w, Y + hy * f1 + ny * w);
+    g.lineTo(X + hx * f1 - nx * w, Y + hy * f1 - ny * w); g.lineTo(X + hx * f0 - nx * w, Y + hy * f0 - ny * w); g.stroke();
+  }
+  g.fillStyle = p.role === 'resident' ? '#f5c38b' : p.role === 'staff' ? '#f8fafc' : '#b8bfcc';
+  g.beginPath(); g.arc(X, Y, rp, 0, 7); g.fill();
+  if (p.role === 'staff') {
+    g.strokeStyle = '#2dd4bf'; g.lineWidth = Math.max(1.6, rp * 0.36); g.stroke();
+    if (p.role2 === 'nurse') { g.strokeStyle = '#e11d48'; g.lineWidth = Math.max(1.3, rp * 0.26); const c = rp * 0.55; g.beginPath(); g.moveTo(X - c, Y); g.lineTo(X + c, Y); g.moveTo(X, Y - c); g.lineTo(X, Y + c); g.stroke(); }
+  } else { g.strokeStyle = 'rgba(4,6,14,.9)'; g.lineWidth = 1; g.stroke(); }
+  g.globalAlpha = 1;
+}
+function drawRobot(g, r, X, Y, R, sel, wt, quiet) {
+  const gl = g.createRadialGradient(X, Y, R * 0.5, X, Y, R * (RM ? 2.1 : 2.2 + 0.25 * Math.sin(wt * 3 + r.ix)));
+  gl.addColorStop(0, hexA(r.color, quiet ? 0.26 : 0.4)); gl.addColorStop(1, hexA(r.color, 0));
+  g.fillStyle = gl; g.beginPath(); g.arc(X, Y, R * 2.6, 0, 7); g.fill();
+  if (r.fx === 'alert') { const k = RM ? 0.5 : (wt * 0.9) % 1; g.strokeStyle = 'rgba(251,113,133,' + (0.8 * (1 - k)).toFixed(3) + ')'; g.lineWidth = 2; g.beginPath(); g.arc(X, Y, R + 3 + k * 9, 0, 7); g.stroke(); }
+  g.fillStyle = r.color; g.strokeStyle = '#05070e'; g.lineWidth = 1.6;
+  g.beginPath();
+  if (r.type === 'SERVE') rrect(g, X - R, Y - R, R * 2, R * 2, R * 0.38);
+  else if (r.type === 'ROUND') { for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3, px = X + Math.cos(a) * R * 1.07, py = Y + Math.sin(a) * R * 1.07; i ? g.lineTo(px, py) : g.moveTo(px, py); } g.closePath(); }
+  else g.arc(X, Y, R, 0, 7);
+  g.fill(); g.stroke();
+  // type glyph, kept upright: CARE head and shoulders, SERVE cup, ROUND shield (moon in quiet hours)
+  const ink = 'rgba(4,12,22,.84)';
+  g.fillStyle = ink; g.strokeStyle = ink;
+  if (r.type === 'CARE') {
+    g.beginPath(); g.arc(X, Y - R * 0.3, R * 0.25, 0, 7); g.fill();
+    g.beginPath(); g.ellipse(X, Y + R * 0.5, R * 0.55, R * 0.38, 0, Math.PI, 0); g.closePath(); g.fill();
+  } else if (r.type === 'SERVE') {
+    g.beginPath(); g.moveTo(X - R * 0.44, Y - R * 0.34); g.lineTo(X + R * 0.28, Y - R * 0.34); g.lineTo(X + R * 0.18, Y + R * 0.4); g.lineTo(X - R * 0.34, Y + R * 0.4); g.closePath(); g.fill();
+    g.lineWidth = Math.max(1, R * 0.13); g.beginPath(); g.arc(X + R * 0.3, Y + R * 0.01, R * 0.19, -Math.PI / 2, Math.PI / 2); g.stroke();
+    g.beginPath(); g.moveTo(X - R * 0.55, Y + R * 0.58); g.lineTo(X + R * 0.42, Y + R * 0.58); g.stroke();
+  } else if (quiet) {
+    g.beginPath(); g.arc(X - R * 0.04, Y, R * 0.47, 0, 7); g.fill();
+    g.fillStyle = r.color; g.beginPath(); g.arc(X + R * 0.2, Y - R * 0.16, R * 0.4, 0, 7); g.fill();
+  } else {
+    g.beginPath(); g.moveTo(X, Y - R * 0.52);
+    g.quadraticCurveTo(X + R * 0.46, Y - R * 0.46, X + R * 0.44, Y - R * 0.14); g.quadraticCurveTo(X + R * 0.36, Y + R * 0.36, X, Y + R * 0.56);
+    g.quadraticCurveTo(X - R * 0.36, Y + R * 0.36, X - R * 0.44, Y - R * 0.14); g.quadraticCurveTo(X - R * 0.46, Y - R * 0.46, X, Y - R * 0.52); g.fill();
+  }
+  // heading notch outside the rim
+  const hx = Math.cos(r.h), hy = Math.sin(r.h), b = R + 1.2, t = R + 5.5;
+  g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(X + hx * t, Y + hy * t); g.lineTo(X + hx * b - hy * 3.4, Y + hy * b + hx * 3.4); g.lineTo(X + hx * b + hy * 3.4, Y + hy * b - hx * 3.4); g.closePath(); g.fill();
+  if (sel) { g.strokeStyle = '#ffffff'; g.lineWidth = 1.5; g.beginPath(); g.arc(X, Y, R + 3, 0, 7); g.stroke(); }
+}
+const BUB = {}; /* per robot: utterance counter seen, wall clock when first drawn, wrapped lines */
+function bubbleFor(r) {
+  if (!r.say || S.t - r.sayT > 75) return null;
+  let b = BUB[r.id];
+  if (!b || b.n !== r.sayN) b = BUB[r.id] = { n: r.sayN, w: wclock, lines: null, lw: 0 };
+  const age = wclock - b.w;
+  return age <= 4.8 ? { text: r.say, age, e: b } : null;
+}
+function wrapLines(g, text, maxW) {
+  const words = text.split(' '), lines = []; let cur = '';
+  for (const w of words) { const t = cur ? cur + ' ' + w : w; if (!cur || g.measureText(t).width <= maxW) cur = t; else { lines.push(cur); cur = w; } }
+  if (cur) lines.push(cur);
+  if (lines.length > 3) { let l3 = lines.slice(2).join(' '); while (l3.length > 4 && g.measureText(l3 + '...').width > maxW) l3 = l3.slice(0, -1); lines.length = 2; lines.push(l3.trim() + '...'); }
+  return lines;
+}
+function drawBubble(g, r, b, anc, bubs) {
+  g.font = '600 11.5px Inter,system-ui,sans-serif';
+  const e = b.e;
+  if (!e.lines) { e.lines = wrapLines(g, b.text, 216); e.lw = Math.max.apply(null, e.lines.map(l => g.measureText(l).width)); }
+  const w = e.lw + 16, h = e.lines.length * 14 + 9, top = window.innerWidth > 700 ? 40 : 36;
+  const bx = clamp(anc.x - w / 2, 4, Math.max(4, CW - w - 4));
+  const free = y => !bubs.some(o => bx < o[2] && bx + w > o[0] && y < o[3] && y + h > o[1]);
+  let by = anc.y - h - 8, below = false;
+  for (let k = 0; k < 3 && !free(by); k++) by -= h + 6;
+  if (by < top) { below = true; by = anc.yb + 8; for (let k = 0; k < 3 && !free(by); k++) by += h + 6; }
+  if (by + h > CH - 4) by = Math.max(top, CH - 4 - h);
+  bubs.push([bx, by, bx + w, by + h]);
+  const pop = RM ? 1 : Math.min(1, b.age / 0.2), fade = RM ? 1 : clamp((4.8 - b.age) / 0.45, 0, 1);
+  const sc = RM ? 1 : 0.8 + 0.2 * (1 - Math.pow(1 - pop, 3));
+  const ox = clamp(anc.x, bx + 12, bx + w - 12), oy = below ? by : by + h, dir = below ? -1 : 1;
+  g.save(); g.globalAlpha = fade;
+  g.translate(ox, oy); g.scale(sc, sc); g.translate(-ox, -oy);
+  g.fillStyle = 'rgba(11,15,30,.96)'; g.strokeStyle = hexA(r.color, 0.9); g.lineWidth = 1.3;
+  rrect(g, bx, by, w, h, 8); g.fill(); g.stroke();
+  g.beginPath(); g.moveTo(ox - 5, oy - 0.6 * dir); g.lineTo(clamp(anc.x, ox - 8, ox + 8), oy + 7 * dir); g.lineTo(ox + 5, oy - 0.6 * dir); g.fill(); g.stroke();
+  g.fillRect(ox - 4.3, below ? oy - 0.2 : oy - 2.2, 8.6, 2.4);
+  g.fillStyle = '#ecfffb'; g.textAlign = 'left'; g.textBaseline = 'top';
+  e.lines.forEach((l, i) => g.fillText(l, bx + 8, by + 5.5 + i * 14));
+  g.restore();
+}
+function draw(al) {
+  if (!S || !texFit) return;
+  const g = ctx, wt = wclock, d = darkness(), quiet = isQuiet(), px1 = 1 / SCALE;
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  drawBackdrop(g);
+  const tex = pickTex();
+  g.drawImage(tex.c, SX(-TB), SY(-TB), tex.c.width / tex.ts * SCALE, tex.c.height / tex.ts * SCALE);
+  drawLight(g, d);
+  drawThresholds(g, d);
+  // world-space layer: session effects, haptics, routes, trails, residents on the floor
+  g.save(); g.translate(OX, OY); g.scale(SCALE, SCALE);
   for (const ss of S.sessions) {
     const r = RBY[ss.robot], rp = lerpPos(r, al);
     if (ss.kind === 'ar') {
@@ -2790,15 +3174,15 @@ function draw(al, nowMs) {
       g.fillStyle = gr; g.fillRect(18, 16.5, 10, 6);
       // remote family member presence (holographic figure with scan lines)
       g.save(); g.globalAlpha = RM ? 0.9 : 0.72 + 0.25 * Math.sin(wt * 3.1);
-      g.fillStyle = 'rgba(129,140,248,.32)'; g.strokeStyle = '#c7d2fe'; g.lineWidth = 0.07;
+      g.fillStyle = 'rgba(129,140,248,.32)'; g.strokeStyle = '#c7d2fe'; g.lineWidth = Math.max(0.07, 1.2 * px1);
       g.beginPath(); g.arc(23, 18.05, 0.3, 0, 7); g.fill(); g.stroke();
       g.beginPath(); g.ellipse(23, 19.05, 0.6, 0.45, 0, Math.PI, 0); g.closePath(); g.fill(); g.stroke();
-      g.strokeStyle = 'rgba(199,210,254,.55)'; g.lineWidth = 0.035;
+      g.strokeStyle = 'rgba(199,210,254,.55)'; g.lineWidth = Math.max(0.035, 0.8 * px1);
       const so = RM ? 0 : (wt * 0.6) % 0.24;
       for (let yy = 17.8 + so; yy < 19.05; yy += 0.24) { const hw = yy < 18.35 ? Math.sqrt(Math.max(0, 0.09 - (yy - 18.05) ** 2)) : 0.6 * Math.sqrt(Math.max(0, 1 - ((19.05 - yy) / 0.45) ** 2)); if (hw > 0.05) { g.beginPath(); g.moveTo(23 - hw, yy); g.lineTo(23 + hw, yy); g.stroke(); } }
       g.restore();
       const q = ss.person ? P(ss.person) : null;
-      if (q) { const qp = lerpPos(q, al); g.strokeStyle = 'rgba(240,171,252,.75)'; g.lineWidth = 0.06; g.setLineDash([0.1, 0.1]); g.beginPath(); g.moveTo(rp.x, rp.y); g.lineTo(qp.x, qp.y); g.stroke(); g.setLineDash([]); }
+      if (q) { const qp = lerpPos(q, al); g.strokeStyle = 'rgba(240,171,252,.75)'; g.lineWidth = Math.max(0.06, 1.2 * px1); g.setLineDash([0.1, 0.1]); g.beginPath(); g.moveTo(rp.x, rp.y); g.lineTo(qp.x, qp.y); g.stroke(); g.setLineDash([]); }
     } else {
       const rad = ss.person ? 1.6 : 3.6;
       const gr = g.createRadialGradient(rp.x, rp.y, 0.3, rp.x, rp.y, rad);
@@ -2809,117 +3193,104 @@ function draw(al, nowMs) {
   for (const f of S.fx) {
     if (f.kind !== 'haptic') continue;
     const age = S.t - f.t; if (age > 3) continue;
-    g.strokeStyle = 'rgba(240,171,252,' + (0.9 * (1 - age / 3)).toFixed(3) + ')'; g.lineWidth = 0.08;
+    g.strokeStyle = 'rgba(240,171,252,' + (0.9 * (1 - age / 3)).toFixed(3) + ')'; g.lineWidth = Math.max(0.08, 1.5 * px1);
     g.beginPath(); g.arc(f.x, f.y, 0.2 + age * 0.35, 0, 7); g.stroke();
   }
-  // planned paths and trails
   for (const r of S.robots) {
     const rp = lerpPos(r, al), sel = r.id === selRobot;
-    for (let i = 0; i + 1 < r.trail.length; i += 2) { const a = (i / r.trail.length) * (sel ? 0.5 : 0.28); g.fillStyle = hexA(r.color, a.toFixed(3)); g.beginPath(); g.arc(r.trail[i], r.trail[i + 1], 0.09, 0, 7); g.fill(); }
+    const td = Math.max(0.09, 1.3 * px1);
+    for (let i = 0; i + 1 < r.trail.length; i += 2) { const a = (i / r.trail.length) * (sel ? 0.5 : 0.28); g.fillStyle = hexA(r.color, a.toFixed(3)); g.beginPath(); g.arc(r.trail[i], r.trail[i + 1], td, 0, 7); g.fill(); }
     if (r.path && r.pi < r.path.length && !r.charging) {
-      g.strokeStyle = hexA(r.color, sel ? 0.85 : 0.38); g.lineWidth = sel ? 0.12 : 0.08; g.setLineDash([0.32, 0.26]);
+      g.strokeStyle = hexA(r.color, sel ? 0.85 : 0.38); g.lineWidth = (sel ? 1.8 : 1.2) * px1; g.setLineDash([Math.max(0.32, 4 * px1), Math.max(0.26, 3 * px1)]);
       g.beginPath(); g.moveTo(rp.x, rp.y); for (let i = r.pi; i < r.path.length; i++) g.lineTo(r.path[i].x, r.path[i].y); g.stroke(); g.setLineDash([]);
-      const e = r.path[r.path.length - 1]; g.strokeStyle = hexA(r.color, sel ? 0.9 : 0.5); g.lineWidth = 0.08; g.beginPath(); g.arc(e.x, e.y, 0.28, 0, 7); g.stroke();
+      const e = r.path[r.path.length - 1]; g.strokeStyle = hexA(r.color, sel ? 0.9 : 0.5); g.lineWidth = 1.2 * px1; g.beginPath(); g.arc(e.x, e.y, Math.max(0.28, 3 * px1), 0, 7); g.stroke();
     }
+    if (sel) { g.strokeStyle = hexA(r.color, 0.4); g.lineWidth = 1.1 * px1; g.setLineDash([0.15, 0.15]); g.beginPath(); g.arc(rp.x, rp.y, 1.5 + R_ROBOT, 0, 7); g.stroke(); g.setLineDash([]); }
   }
-  // people
-  const pr = p => clamp(p.r * SCALE, 2.7, 4.6) / SCALE;
-  for (const p of S.people) {
-    if (!p.present) continue;
-    const pp = lerpPos(p, al), rad = pr(p);
-    if (p.fallen) { drawFallen(g, p, pp, wt); continue; }
-    let fill = p.role === 'resident' ? '#f5c38b' : p.role === 'staff' ? '#f1f5f9' : '#b8bfcc';
-    g.globalAlpha = (p.state === 'asleep' || p.inBed) ? 0.55 : 1;
-    if (p.mob === 'wheelchair') {
-      g.strokeStyle = '#8b93ad'; g.lineWidth = 0.1; const hx = Math.cos(p.h), hy = Math.sin(p.h), nx = -hy, ny = hx;
-      g.beginPath(); g.moveTo(pp.x + nx * (rad + 0.08) - hx * 0.25, pp.y + ny * (rad + 0.08) - hy * 0.25); g.lineTo(pp.x + nx * (rad + 0.08) + hx * 0.25, pp.y + ny * (rad + 0.08) + hy * 0.25);
-      g.moveTo(pp.x - nx * (rad + 0.08) - hx * 0.25, pp.y - ny * (rad + 0.08) - hy * 0.25); g.lineTo(pp.x - nx * (rad + 0.08) + hx * 0.25, pp.y - ny * (rad + 0.08) + hy * 0.25); g.stroke();
-    } else if (p.mob === 'walker' && !p.inBed && p.state !== 'seated') {
-      g.strokeStyle = '#9aa3bd'; g.lineWidth = 0.07; const hx = Math.cos(p.h), hy = Math.sin(p.h), nx = -hy, ny = hx, f0 = rad + 0.05, f1 = rad + 0.32;
-      g.beginPath(); g.moveTo(pp.x + hx * f0 + nx * 0.25, pp.y + hy * f0 + ny * 0.25); g.lineTo(pp.x + hx * f1 + nx * 0.25, pp.y + hy * f1 + ny * 0.25); g.lineTo(pp.x + hx * f1 - nx * 0.25, pp.y + hy * f1 - ny * 0.25); g.lineTo(pp.x + hx * f0 - nx * 0.25, pp.y + hy * f0 - ny * 0.25); g.stroke();
-    }
-    g.fillStyle = fill; g.beginPath(); g.arc(pp.x, pp.y, rad, 0, 7); g.fill();
-    g.strokeStyle = p.role === 'staff' ? '#2dd4bf' : 'rgba(4,6,14,.85)'; g.lineWidth = p.role === 'staff' ? 0.11 : 0.06; g.stroke();
-    g.globalAlpha = 1;
-    if (p.wandering) { g.strokeStyle = '#f5b041'; g.lineWidth = 0.08; g.setLineDash([0.16, 0.12]); g.beginPath(); g.arc(pp.x, pp.y, rad + 0.35 + (RM ? 0 : 0.08 * Math.sin(wt * 4)), 0, 7); g.stroke(); g.setLineDash([]); }
-    if (selPerson === p.id) { g.strokeStyle = '#ffffff'; g.lineWidth = 0.08; g.beginPath(); g.arc(pp.x, pp.y, rad + 0.25, 0, 7); g.stroke(); }
-  }
-  // robots
-  for (const r of S.robots) {
-    const rp = lerpPos(r, al), sel = r.id === selRobot, vr = clamp(0.46 * SCALE, 4.2, 6.8) / SCALE;
-    if (sel) { g.strokeStyle = hexA(r.color, 0.4); g.lineWidth = 0.05; g.setLineDash([0.15, 0.15]); g.beginPath(); g.arc(rp.x, rp.y, 1.5 + R_ROBOT, 0, 7); g.stroke(); g.setLineDash([]); }
-    const glow = g.createRadialGradient(rp.x, rp.y, vr * 0.6, rp.x, rp.y, vr * (RM ? 2.0 : 2.2 + 0.25 * Math.sin(wt * 3 + r.ix)));
-    glow.addColorStop(0, hexA(r.color, isQuiet() ? 0.28 : 0.42)); glow.addColorStop(1, hexA(r.color, 0));
-    g.fillStyle = glow; g.beginPath(); g.arc(rp.x, rp.y, vr * 2.6, 0, 7); g.fill();
-    if (r.fx === 'alert') { const k = RM ? 0.5 : (wt * 0.9) % 1; g.strokeStyle = 'rgba(251,113,133,' + (0.8 * (1 - k)).toFixed(3) + ')'; g.lineWidth = 0.08; g.beginPath(); g.arc(rp.x, rp.y, vr + 0.2 + k * 0.7, 0, 7); g.stroke(); }
-    g.fillStyle = r.color; g.strokeStyle = '#05070e'; g.lineWidth = 0.09;
-    g.beginPath();
-    if (r.type === 'SERVE') rrect(g, rp.x - vr, rp.y - vr, vr * 2, vr * 2, vr * 0.35);
-    else if (r.type === 'ROUND') { for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; const X = rp.x + Math.cos(a) * vr * 1.08, Y = rp.y + Math.sin(a) * vr * 1.08; i ? g.lineTo(X, Y) : g.moveTo(X, Y); } g.closePath(); }
-    else g.arc(rp.x, rp.y, vr, 0, 7);
-    g.fill(); g.stroke();
-    if (r.type === 'CARE') { g.fillStyle = 'rgba(4,16,26,.75)'; g.beginPath(); g.arc(rp.x, rp.y, vr * 0.42, 0, 7); g.fill(); }
-    const hx = Math.cos(r.h), hy = Math.sin(r.h);
-    g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(rp.x + hx * vr * 1.15, rp.y + hy * vr * 1.15); g.lineTo(rp.x + hx * vr * 0.55 - hy * vr * 0.36, rp.y + hy * vr * 0.55 + hx * vr * 0.36); g.lineTo(rp.x + hx * vr * 0.55 + hy * vr * 0.36, rp.y + hy * vr * 0.55 - hx * vr * 0.36); g.closePath(); g.fill();
-    if (sel) { g.strokeStyle = '#ffffff'; g.lineWidth = 0.06; g.beginPath(); g.arc(rp.x, rp.y, vr + 0.18, 0, 7); g.stroke(); }
-  }
+  for (const p of S.people) if (p.present && p.fallen) drawFallen(g, p, lerpPos(p, al), wt);
   g.restore();
-  // screen-space labels
-  const fs = clamp(SCALE * 0.85, 8, 11);
+  const roomLabels = drawLabels(g);
+  // people and robots in screen space: legible at Fit, true positions
+  for (const p of S.people) {
+    if (!p.present || p.fallen) continue;
+    const pp = lerpPos(p, al), X = SX(pp.x), Y = SY(pp.y), rp = personPx(p);
+    if (X < -20 || Y < -20 || X > CW + 20 || Y > CH + 20) continue;
+    drawPerson(g, p, X, Y, rp);
+    if (p.wandering) { g.strokeStyle = '#f5b041'; g.lineWidth = 1.6; g.setLineDash([4, 3]); g.beginPath(); g.arc(X, Y, rp + 5 + (RM ? 0 : 1.2 * Math.sin(wt * 4)), 0, 7); g.stroke(); g.setLineDash([]); }
+    if (selPerson === p.id) { g.strokeStyle = '#ffffff'; g.lineWidth = 1.5; g.beginPath(); g.arc(X, Y, rp + 3, 0, 7); g.stroke(); }
+  }
+  const RP = robotPx();
+  for (const r of S.robots) { const rp = lerpPos(r, al); drawRobot(g, r, SX(rp.x), SY(rp.y), RP, r.id === selRobot, wt, quiet); }
+  // robot name tags, music notes, speech bubbles
+  const fs = Math.round(clamp(SCALE * 0.8, 10.5, 12.5) * 2) / 2, font = '750 ' + fs + 'px Inter,system-ui,sans-serif';
   g.textAlign = 'center'; g.textBaseline = 'bottom'; g.lineJoin = 'round';
-  const placed = [];
-  if (S.sessions.some(ss => ss.kind === 'ar')) {
-    g.font = '700 ' + (fs - 1) + 'px Inter,system-ui,sans-serif';
-    const tw = g.measureText('Remote family (AR)').width + 10;
-    placed.push([SX(22.3), SY(17.6), SX(23.7), SY(19.2)], [SX(24.0), SY(17.75) - fs - 2, SX(24.0) + tw, SY(17.75) + 1]);
-  }
-  const order = S.robots.slice().sort((a, b) => (b.id === selRobot) - (a.id === selRobot));
-  for (const r of order) {
-    const rp = lerpPos(r, al), off = clamp(0.46 * SCALE, 4.2, 6.8) + 3;
-    g.font = '750 ' + fs + 'px Inter,system-ui,sans-serif';
-    const lab = r.id + (r.charging ? ' ⚡' : ''), tw = g.measureText(lab).width + 8, th = fs + 4;
-    const cx = SX(rp.x), cy = SY(rp.y);
-    // above, below, right, left, then the four diagonals (robots parked side by side on the dock pads)
-    const cands = [[cx, cy - off], [cx, cy + off + th], [cx + tw / 2 + off, cy + th / 2], [cx - tw / 2 - off, cy + th / 2],
-      [cx + tw / 2 + off * 0.6, cy - off * 0.6], [cx - tw / 2 - off * 0.6, cy - off * 0.6], [cx + tw / 2 + off * 0.6, cy + off * 0.6 + th], [cx - tw / 2 - off * 0.6, cy + off * 0.6 + th]];
-    let x = null, y = null;
-    const hit = (rc, arr) => arr.some(o => rc[0] < o[2] && rc[2] > o[0] && rc[1] < o[3] && rc[3] > o[1]);
-    for (let pass = 0; pass < 2 && x == null; pass++) for (const [qx, qy] of cands) {
-      const rc = [qx - tw / 2, qy - th, qx + tw / 2, qy];
-      if (rc[0] < 0 || rc[2] > CW || rc[1] < 0 || rc[3] > CH) continue;
-      if (hit(rc, placed) || (pass === 0 && hit(rc, STATIC_LABELS))) continue;
-      placed.push(rc); x = qx; y = qy; break;
-    }
-    if (x == null) continue;
-    g.fillStyle = r.id === selRobot ? 'rgba(20,26,48,.92)' : 'rgba(6,8,16,.78)'; rrect(g, x - tw / 2, y - th + 0.5, tw, th - 1, 4); g.fill();
-    g.fillStyle = r.id === selRobot ? '#ffffff' : '#dfe6f5'; g.fillText(lab, x, y - 1.5);
-    if (r.fx === 'music' || r.fx === 'reminiscence') {
-      g.font = '700 ' + (fs + 2) + 'px Inter,system-ui,sans-serif'; g.fillStyle = 'rgba(199,210,254,.9)';
-      for (let i = 0; i < 2; i++) { const ph = RM ? i * 0.5 : ((wt * 0.45 + i * 0.5) % 1); g.globalAlpha = RM ? 0.85 : 1 - ph; g.fillText('♪', x + 12 + i * 8, SY(rp.y) - 4 - ph * 14); }
-      g.globalAlpha = 1;
-    }
-    if (r.say && S.t - r.sayT < 9 && r.fx) drawBubble(g, r.say, x, y - fs - 2);
-  }
-  // AR presence label (screen space)
-  for (const ss of S.sessions) {
-    if (ss.kind !== 'ar') continue;
-    g.font = '700 ' + (fs - 1) + 'px Inter,system-ui,sans-serif';
-    const t = 'Remote family (AR)', tw = g.measureText(t).width + 10, x = SX(24.0) + tw / 2, y = SY(17.75);
-    g.fillStyle = 'rgba(30,27,75,.85)'; rrect(g, x - tw / 2, y - fs - 2, tw, fs + 3, 5); g.fill();
-    g.fillStyle = '#e0e7ff'; g.fillText(t, x, y - 1);
-  }
-  // incident pins and resident names when relevant
+  const tags = [];
+  const arOn = S.sessions.some(ss => ss.kind === 'ar'), arFont = '700 ' + (fs - 1) + 'px Inter,system-ui,sans-serif';
+  if (arOn) { const tw = textW(arFont, 'Remote family (AR)') + 10; tags.push([SX(22.3), SY(17.6), SX(23.7), SY(19.2)], [SX(24.0), SY(17.75) - fs - 2, SX(24.0) + tw, SY(17.75) + 1]); }
+  const ov = (rc, arr) => arr.some(o => rc[0] < o[2] && rc[2] > o[0] && rc[1] < o[3] && rc[3] > o[1]);
+  // incident pins and the selected resident's name: placed before the robot tags, so a pin never sits on a robot
+  // (it flips below the person) and the tags steer clear of the pins; drawn further down, after the scrim
+  const pins = [], pinL = [], RPd = RP + 3;
+  const discs = S.robots.map(r => { const q = lerpPos(r, al), X = SX(q.x), Y = SY(q.y); return [X - RPd, Y - RPd, X + RPd, Y + RPd]; });
   for (const p of S.people) {
     if (!p.present) continue;
-    const pp = lerpPos(p, al);
     let tag = null, col = '#fb7185';
     if (p.fallen) tag = p.incident && p.incident.staffAt != null ? 'FALL: staff on scene' : 'FALL DETECTED';
     else if (p.wandering) { tag = 'Exit-seeking'; col = '#f5b041'; }
     else if (selPerson === p.id) { tag = shortName(p); col = '#334155'; }
     if (!tag) continue;
-    g.font = '750 ' + (fs - 0.5) + 'px Inter,system-ui,sans-serif';
-    const tw = g.measureText(tag).width + 10, x = SX(pp.x), y = SY(pp.y) - (p.fallen ? 1.3 * SCALE : 0.6 * SCALE) - 4;
-    g.fillStyle = col; rrect(g, x - tw / 2, y - fs - 4, tw, fs + 5, 5); g.fill();
+    const pp = lerpPos(p, al), pf = '750 ' + (fs - 0.5) + 'px Inter,system-ui,sans-serif';
+    const tw = textW(pf, tag) + 10, x = SX(pp.x), up = p.fallen ? Math.max(1.3 * SCALE, 16) : Math.max(0.6 * SCALE, personPx(p) + 6);
+    const prc = yy => [x - tw / 2, yy - fs - 4, x + tw / 2, yy + 1];
+    let y = SY(pp.y) - up - 4;
+    if (ov(prc(y), discs)) { const y2 = SY(pp.y) + up + fs + 8; if (!ov(prc(y2), discs)) y = y2; }
+    if (x < -tw || x > CW + tw || y < 0 || y > CH + 30) continue;
+    pinL.push([tag, col, pf, tw, x, y]); tags.push(prc(y)); pins.push(prc(y));
+  }
+  const pdiscs = []; /* people the robot tags should not cover (first pass) */
+  for (const p of S.people) { if (!p.present || p.fallen) continue; const q = lerpPos(p, al), X = SX(q.x), Y = SY(q.y), rr = personPx(p) + 1.5; if (X > -20 && Y > -20 && X < CW + 20 && Y < CH + 20) pdiscs.push([X - rr, Y - rr, X + rr, Y + rr]); }
+  const order = S.robots.slice().sort((a, b) => (b.id === selRobot) - (a.id === selRobot));
+  const anchors = {};
+  for (const r of order) {
+    const rp = lerpPos(r, al), off = RP + 4, cx = SX(rp.x), cy = SY(rp.y);
+    anchors[r.id] = { x: cx, y: cy - RP - 6, yb: cy + RP + 4 };
+    if (cx < -60 || cy < -40 || cx > CW + 60 || cy > CH + 40) continue;
+    const lab = r.id + (r.charging ? ' ⚡' : ''), tw = textW(font, lab) + 8, th = fs + 4;
+    // above, below, right, left, then the four diagonals (robots parked side by side on the dock pads)
+    const cands = [[cx, cy - off], [cx, cy + off + th], [cx + tw / 2 + off, cy + th / 2], [cx - tw / 2 - off, cy + th / 2],
+      [cx + tw / 2 + off * 0.6, cy - off * 0.6], [cx - tw / 2 - off * 0.6, cy - off * 0.6], [cx + tw / 2 + off * 0.6, cy + off * 0.6 + th], [cx - tw / 2 - off * 0.6, cy + off * 0.6 + th]];
+    let x = null, y = null;
+    for (let pass = 0; pass < 2 && x == null; pass++) for (const [qx, qy] of cands) {
+      const rc = [qx - tw / 2, qy - th, qx + tw / 2, qy];
+      if (rc[0] < 0 || rc[2] > CW || rc[1] < 0 || rc[3] > CH) continue;
+      if (ov(rc, tags) || (pass === 0 && (ov(rc, roomLabels) || ov(rc, pdiscs)))) continue;
+      tags.push(rc); x = qx; y = qy; break;
+    }
+    if (x == null) continue;
+    g.font = font;
+    g.fillStyle = r.id === selRobot ? 'rgba(20,26,48,.94)' : 'rgba(6,8,16,.82)'; rrect(g, x - tw / 2, y - th + 0.5, tw, th - 1, 4); g.fill();
+    g.fillStyle = r.id === selRobot ? '#ffffff' : '#e3e9f6'; g.fillText(lab, x, y - 1.5);
+    if (y <= cy) anchors[r.id].y = y - th; else anchors[r.id].yb = y + 1;
+    if (r.fx === 'music' || r.fx === 'reminiscence') {
+      g.font = '700 ' + (fs + 2) + 'px Inter,system-ui,sans-serif'; g.fillStyle = 'rgba(199,210,254,.9)';
+      for (let i = 0; i < 2; i++) { const ph = RM ? i * 0.5 : ((wt * 0.45 + i * 0.5) % 1); g.globalAlpha = RM ? 0.85 : 1 - ph; g.fillText('♪', cx + RP + 8 + i * 8, cy - 4 - ph * 14); }
+      g.globalAlpha = 1;
+    }
+  }
+  if (arOn) {
+    const t = 'Remote family (AR)', tw = textW(arFont, t) + 10, x = SX(24.0) + tw / 2, y = SY(17.75);
+    g.font = arFont; g.fillStyle = 'rgba(30,27,75,.88)'; rrect(g, x - tw / 2, y - fs - 2, tw, fs + 3, 5); g.fill();
+    g.fillStyle = '#e0e7ff'; g.fillText(t, x, y - 1);
+  }
+  // zoomed in, the plan runs under the chip row at the top of the map: a soft scrim keeps the chips' text clean
+  const zk = clamp((cam.z - 1) / 0.08, 0, 1);
+  if (zk > 0) {
+    const sh = PADT + 18, gr = g.createLinearGradient(0, 0, 0, sh);
+    gr.addColorStop(0, 'rgba(7,9,18,' + (0.95 * zk).toFixed(3) + ')'); gr.addColorStop(0.75, 'rgba(7,9,18,' + (0.9 * zk).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(7,9,18,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, CW, sh);
+  }
+  for (const [tag, col, pf, tw, x, y] of pinL) {
+    g.font = pf; g.fillStyle = col; rrect(g, x - tw / 2, y - fs - 4, tw, fs + 5, 5); g.fill();
     g.fillStyle = col === '#334155' ? '#f8fafc' : '#1a0b10'; g.textBaseline = 'middle'; g.fillText(tag, x, y - fs / 2 - 1.5); g.textBaseline = 'bottom';
   }
   // exit flash (badge open for staff / locked against a resident)
@@ -2929,16 +3300,22 @@ function draw(al, nowMs) {
     g.fillStyle = wand ? 'rgba(251,113,133,' + (0.5 * (1 - fa / 3)).toFixed(3) + ')' : 'rgba(45,212,191,' + (0.45 * (1 - fa / 3)).toFixed(3) + ')';
     g.fillRect(SX(61), SY(42.6), 3 * SCALE, 1.0 * SCALE);
   }
-}
-function drawBubble(g, text, x, y) {
-  const t = text.length > 44 ? text.slice(0, 42) + '...' : text;
-  g.font = '600 10.5px Inter,system-ui,sans-serif';
-  const w = g.measureText(t).width + 14, h = 19;
-  let bx = clamp(x - w / 2, 4, CW - w - 4), by = Math.max(4, y - h);
-  g.fillStyle = 'rgba(12,16,32,.94)'; g.strokeStyle = 'rgba(45,212,191,.6)'; g.lineWidth = 1;
-  rrect(g, bx, by, w, h, 7); g.fill(); g.stroke();
-  g.fillStyle = '#e6fffb'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(t, bx + 7, by + h / 2 + 0.5);
-  g.textAlign = 'center'; g.textBaseline = 'bottom';
+  // speech bubbles last, so they stay readable
+  const bubs = tags.filter((t, i) => i < (arOn ? 2 : 0)).concat(pins);
+  for (const r of order) { const b = bubbleFor(r), a = anchors[r.id]; if (b && a && a.x > -40 && a.x < CW + 40 && a.y > -20 && a.y < CH + 60) drawBubble(g, r, b, a, bubs); }
+  // guided tour: a short ring around the subject of the moment
+  if (TR && TR.phase === 'beat' && TR.mark && TR.t < 3.2) {
+    const o = ent(TR.mark);
+    if (o && o.present !== false) {
+      const X = SX(o.x), Y = SY(o.y), base = (o.kind === 'robot' ? RP : o.fallen ? 1.1 * SCALE : personPx(o)) + 9, k = RM ? 0 : (TR.t * 1.1) % 1;
+      g.strokeStyle = 'rgba(255,255,255,' + (0.9 * (1 - TR.t / 3.2)).toFixed(3) + ')'; g.lineWidth = 2; g.setLineDash([5, 4]);
+      g.beginPath(); g.arc(X, Y, base + k * 6, 0, 7); g.stroke(); g.setLineDash([]);
+    }
+  }
+  if (!TR) {
+    g.font = '600 10.5px Inter,system-ui,sans-serif'; g.fillStyle = 'rgba(160,170,195,.75)'; g.textAlign = 'left'; g.textBaseline = 'bottom';
+    g.fillText('Floor grid 1 m' + (cam.z > 1.02 ? ', zoom ' + cam.z.toFixed(1) + 'x' : ''), 8, CH - 5);
+  }
 }
 function drawFallen(g, p, pp, wt) {
   const k = RM ? 0.4 : (wt * 0.8) % 1;
@@ -2956,35 +3333,35 @@ function drawFallen(g, p, pp, wt) {
   g.fillStyle = '#ffe4e6'; for (const key in K) { if (key === 'head') continue; g.beginPath(); g.arc(K[key][0], K[key][1], 0.06, 0, 7); g.fill(); }
 }
 
-/* ------------------------------------------------------------------ layout */
+/* ------------------------------------------------------------------ layout: the canvas fills its panel, Fit frames the plan */
 function layout() {
   const top = $('top');
   document.documentElement.style.setProperty('--toph', top.offsetHeight + 'px');
   DPR = Math.min(window.devicePixelRatio || 1, 2.5);
   const wide = window.innerWidth >= 1100;
-  const availW = Math.max(240, mapcard.clientWidth || (window.innerWidth - 24));
-  let s = (availW - 2 * PADX) / W;
+  CW = Math.max(240, Math.floor(mapcard.clientWidth || (window.innerWidth - 24)));
+  mapwrap.style.width = CW + 'px';
+  const ovl = document.querySelector('.ovl'), cc = $('camctl');
+  ovl.style.right = window.innerWidth > 700 ? (cc.offsetWidth + 22) + 'px' : '';
+  PADT = window.innerWidth > 700 ? Math.max(36, Math.ceil(ovl.offsetTop + ovl.offsetHeight + 4)) : 36; /* clear of the chip row, also when the caption wraps */
   if (wide) {
     const app = $('app'), cs = getComputedStyle(app);
     const appH = app.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
     const BELOW = 162; /* timeline and event log row under the map: about 5 log rows */
-    const availH = appH - BELOW - 12 - $('legend').offsetHeight;
-    s = Math.min(s, (availH - PADT - PADB) / H);
-  }
-  s = Math.max(3.4, Math.floor(s * 20) / 20);
-  SCALE = s;
-  CW = Math.floor(W * s + 2 * PADX); CH = Math.floor(H * s + PADT + PADB);
-  OX = Math.round((CW - W * s) / 2); OY = PADT;
+    CH = Math.max(280, Math.floor(appH - BELOW - 12 - $('legend').offsetHeight));
+  } else CH = Math.max(280, Math.round((CW - 2 * PADX) * H / W + PADT + PADB));
+  FIT = Math.min((CW - 2 * PADX) / W, (CH - PADT - PADB) / H);
   cv.style.width = CW + 'px'; cv.style.height = CH + 'px';
   cv.width = Math.round(CW * DPR); cv.height = Math.round(CH * DPR);
-  mapwrap.style.width = CW + 'px';
+  applyCam();
+  if (!texFit || Math.abs(texFit.ts - FIT * DPR) > 1e-6) { texFit = makeTex(FIT * DPR); texHi = null; } /* same scale (e.g. only the top bar changed): keep both textures */
+  scheduleTex();
   if (S && S.sc) layoutTimelineLabels();
-  drawStatic();
-  draw(1, performance.now());
+  draw(1);
 }
 
 /* ------------------------------------------------------------------ UI state */
-let playing = true, speed = 4, acc = 0, lastFrame = 0, uiAt = 0, lastLogSeq = 0, liveAt = -1e9, ariaAt = 0, popInfo = null, lastPopHtml = '';
+let playing = true, speed = 4, acc = 0, uiAt = -1, lastLogSeq = 0, liveAt = -1e9, ariaAt = -1e9, popInfo = null, lastPopHtml = '';
 const scnSel = $('scn');
 SCN_IDS.forEach(id => { const o = document.createElement('option'); o.value = id; o.textContent = SCN[id].name + ' (' + fmtClock(SCN[id].start) + ')'; scnSel.appendChild(o); });
 function setSpeed(x) {
@@ -2994,7 +3371,7 @@ function setSpeed(x) {
   return speed;
 }
 function setPlaying(v) { playing = !!v; const b = $('play'); b.textContent = playing ? 'Pause' : 'Play'; b.setAttribute('aria-pressed', String(playing)); }
-function announce(text) { const el = $('live'); el.textContent = ''; el.textContent = text; liveAt = performance.now(); }
+function announce(text) { const el = $('live'); el.textContent = ''; el.textContent = text; liveAt = wclock * 1000; }
 function stName(st) { return 's-' + String(st).replace(/[^a-z]+/gi, '-').toLowerCase(); }
 
 /* ------------------------------------------------------------------ panels */
@@ -3017,10 +3394,10 @@ function buildStatic() {
   const KP = [
     ['checkIns', 'Check-ins completed', 'Room and wellbeing checks a robot completed and logged (wake-up, safety, call-button and night checks).'],
     ['hyd', 'Hydration offers (accepted)', 'Drinks a robot offered to a resident. Accepted means the resident took it (per-resident acceptance rate, seeded). Asleep residents get the drink left at the bedside, counted as not accepted.'],
-    ['falls', 'Falls detected, median detect-to-staff', 'Falls flagged by the simulated pose-keypoint detector. Detect-to-staff = time from detection to the first staff member within 1.9 m of the resident, median over falls in this run.'],
+    ['falls', 'Falls detected, time to staff', 'Falls flagged by the simulated pose-keypoint detector. Detect-to-staff = time from detection to the first staff member within 1.9 m of the resident, median over falls in this run.'],
     ['wander', 'Wander events redirected', 'Exit-seeking episodes where a robot reached the resident, redirected with familiar music, walked back with them and handed over to staff. The exit stays locked; only staff release it.'],
     ['ar', 'AR family minutes', 'Minutes of AR presence sessions with the robot beside the resident (consent checked in the care plan and with the resident first).'],
-    ['act', 'Resident minutes in robot-led activities', 'Sum over residents of minutes seated in the room of a robot-led group session, plus minutes in a 1:1 robot conversation.'],
+    ['act', 'Activity minutes (residents)', 'Sum over residents of minutes seated in the room of a robot-led group session, plus minutes in a 1:1 robot conversation.'],
     ['staff', 'Staff time returned (min)', 'Sum over completed robot tasks of: a staff round trip from the Staff Station to the task location at 1.0 m/s, plus hands-on minutes (delivery 1, check-in 2, hydration offer 0.5, reminder 0.5 per area, meal 1 per resident served, escort walking time, AR call setup 5). Fall and wander responses count 0: staff attend those anyway.'],
     ['clear', 'Safety envelope (0.5 m)', 'Rule: a moving robot keeps at least 0.5 m edge to edge from every person (these robots hold 0.6 m and slow to 0.4 m/s within 1.5 m of a person). Shows the smallest gap seen, sampled every 0.25 sim s. ' + ENVELOPE_NOTE],
     ['near', 'Near misses', 'Times a moving robot came within 0.5 m (edge to edge) of a person. ' + ENVELOPE_NOTE]
@@ -3078,15 +3455,15 @@ function updateLoop() {
 }
 function kpiSet(k, html) { const el = $('kpis').querySelector('[data-k="' + k + '"] .v'); if (el && el.innerHTML !== html) el.innerHTML = html; }
 function updateKpis() {
-  const k = kpiObj();
+  const k = kpiObj(), pend = '<span class="pend">pending</span>';
   kpiSet('checkIns', String(k.checkIns));
-  kpiSet('hyd', k.hydrationOffers + '<small>(' + k.hydrationAccepted + ' accepted)</small>');
-  kpiSet('falls', k.fallsDetected + (k.medianDetectToStaffS != null ? '<small>median ' + k.medianDetectToStaffS + ' s to staff</small>' : '<small>no staff time yet</small>'));
+  kpiSet('hyd', k.hydrationOffers + (k.hydrationOffers ? '<small>(' + k.hydrationAccepted + ' accepted)</small>' : ''));
+  kpiSet('falls', k.fallsDetected + (k.medianDetectToStaffS != null ? '<small>' + k.medianDetectToStaffS + ' s to staff</small>' : k.fallsDetected ? '<small class="pend">pending</small>' : ''));
   kpiSet('wander', String(k.wanderRedirected));
   kpiSet('ar', k.arFamilyMinutes.toFixed(1));
   kpiSet('act', String(k.activityResidentMinutes));
   kpiSet('staff', String(k.staffMinutesReturned));
-  kpiSet('clear', k.minClearance == null ? '<small>no approach yet</small>' : (k.minClearance >= NEAR_MISS ? 'held<small>min ' + k.minClearance.toFixed(2) + ' m</small>' : 'broken<small>' + k.minClearance.toFixed(2) + ' m</small>'));
+  kpiSet('clear', k.minClearance == null ? pend : (k.minClearance >= NEAR_MISS ? 'held<small>min ' + k.minClearance.toFixed(2) + ' m</small>' : 'broken<small>' + k.minClearance.toFixed(2) + ' m</small>'));
   kpiSet('near', String(k.nearMisses));
   const nm = $('kpis').querySelector('[data-k="near"]'); if (nm) nm.classList.toggle('good', k.nearMisses === 0);
 }
@@ -3163,11 +3540,11 @@ function updateAria(nowMs, force) {
   if (!force && nowMs - ariaAt < 1000) return; ariaAt = nowMs;
   const parts = S.robots.map(r => r.id + ' ' + (r.charging ? 'charging' : r.state) + (r.task ? ', ' + r.task.title : ''));
   const inc = S.people.filter(p => p.present && (p.fallen || p.wandering)).map(p => p.fallen ? p.name + ' has fallen, ' + (p.incident && p.incident.staffAt != null ? 'staff on scene' : 'help on the way') : p.name + ' is exit-seeking');
-  cv.setAttribute('aria-label', 'Simulated floor plan, ' + S.sc.name + ', ' + fmtClock(clockNow()) + '. ' + parts.join('; ') + '.' + (inc.length ? ' ' + inc.join('. ') + '.' : '') + ' ' + S.people.filter(p => p.present && p.role === 'resident').length + ' residents and ' + S.people.filter(p => p.present && p.role === 'staff').length + ' staff in the building.');
+  cv.setAttribute('aria-label', 'Simulated floor plan, ' + S.sc.name + ', ' + fmtClock(clockNow()) + (cam.z > 1.02 ? ', zoomed ' + cam.z.toFixed(1) + 'x' : '') + '. ' + parts.join('; ') + '.' + (inc.length ? ' ' + inc.join('. ') + '.' : '') + ' ' + S.people.filter(p => p.present && p.role === 'resident').length + ' residents and ' + S.people.filter(p => p.present && p.role === 'staff').length + ' staff in the building.');
 }
 function updateUI(force) {
   if (!S) return;
-  const now = performance.now();
+  const now = wclock * 1000;
   $('clock').textContent = fmtClock(clockNow());
   updateFleet(); updateLoop(); updateKpis(); updateLog(false); updateTimeline(); updateAria(now, force);
   if (S.announce.length) {
@@ -3205,14 +3582,15 @@ function runCommand(text) {
   return res;
 }
 $('cmdform').addEventListener('submit', e => { e.preventDefault(); const v = $('cmd').value.trim(); if (v) runCommand(v); });
-
-/* ------------------------------------------------------------------ map interaction */
-function toWorld(ev) { const b = cv.getBoundingClientRect(); return { x: (ev.clientX - b.left - OX) / SCALE, y: (ev.clientY - b.top - OY) / SCALE, sx: ev.clientX - b.left, sy: ev.clientY - b.top }; }
+/* ------------------------------------------------------------------ map interaction: click to select, drag to pan, wheel or pinch to zoom */
+function canvasXY(ev) { const b = cv.getBoundingClientRect(); return { x: ev.clientX - b.left, y: ev.clientY - b.top }; }
+function toWorld(ev) { const p = canvasXY(ev); return { x: (p.x - OX) / SCALE, y: (p.y - OY) / SCALE, sx: p.x, sy: p.y }; }
 function hit(w) {
   let best = null, bd = 1e9;
-  for (const r of S.robots) { const d = hyp(r.x - w.x, r.y - w.y); if (d < Math.max(0.9, 8 / SCALE) && d < bd) { bd = d; best = { kind: 'robot', o: r }; } }
+  const rr = Math.max(0.9, (robotPx() + 3) / SCALE);
+  for (const r of S.robots) { const d = hyp(r.x - w.x, r.y - w.y); if (d < rr && d < bd) { bd = d; best = { kind: 'robot', o: r }; } }
   if (best) return best;
-  for (const p of S.people) { if (!p.present) continue; const d = hyp(p.x - w.x, p.y - w.y); if (d < Math.max(0.75, 7 / SCALE) && d < bd) { bd = d; best = { kind: 'person', o: p }; } }
+  for (const p of S.people) { if (!p.present) continue; const d = hyp(p.x - w.x, p.y - w.y); if (d < Math.max(0.75, (personPx(p) + 3) / SCALE) && d < bd) { bd = d; best = { kind: 'person', o: p }; } }
   if (best) return best;
   if (w.x < 0 || w.y < 0 || w.x >= W || w.y >= H) return null;
   const rm = roomOfXY(w.x, w.y); return rm ? { kind: 'room', o: rm } : null;
@@ -3280,7 +3658,52 @@ function renderPop(first) {
     pop.style.left = x + 'px'; pop.style.top = y + 'px';
   }
 }
+const PTR = new Map(); let drag = null, pinch = null, eatClick = false; /* a drag or pinch swallows the click it ends with */
+function startPinch() {
+  const [a, b] = Array.from(PTR.values()), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+  pinch = { d0: Math.max(10, hyp(a.x - b.x, a.y - b.y)), z0: cam.z, wx: (mx - OX) / SCALE, wy: (my - OY) / SCALE };
+  drag = null; if (follow) setFollow(false); eatClick = true;
+}
+cv.addEventListener('pointerdown', ev => {
+  if (!S || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
+  const p = canvasXY(ev); PTR.set(ev.pointerId, p);
+  if (PTR.size === 1) eatClick = false;
+  if (PTR.size === 1) drag = { id: ev.pointerId, sx: p.x, sy: p.y, cx: cam.x, cy: cam.y, moved: false };
+  else if (PTR.size === 2) startPinch();
+  try { cv.setPointerCapture(ev.pointerId); } catch (e) { /* older browsers */ }
+});
+cv.addEventListener('pointermove', ev => {
+  if (!PTR.has(ev.pointerId)) return;
+  const p = canvasXY(ev); PTR.set(ev.pointerId, p);
+  if (pinch && PTR.size >= 2) {
+    const [a, b] = Array.from(PTR.values()), d = hyp(a.x - b.x, a.y - b.y);
+    setCamAt(pinch.wx, pinch.wy, (a.x + b.x) / 2, (a.y + b.y) / 2, pinch.z0 * d / pinch.d0);
+    return;
+  }
+  if (drag && ev.pointerId === drag.id) {
+    const dx = p.x - drag.sx, dy = p.y - drag.sy;
+    if (!drag.moved && hyp(dx, dy) > 4) { drag.moved = true; if (follow) setFollow(false); $('tip').hidden = true; }
+    if (drag.moved) { const c = { x: drag.cx - dx / SCALE, y: drag.cy - dy / SCALE, z: cam.z }; clampCam(c); cam.x = camT.x = c.x; cam.y = camT.y = c.y; camT.z = cam.z; camStill = 0; applyCam(); }
+  }
+});
+function ptrEnd(ev) {
+  if (!PTR.has(ev.pointerId)) return;
+  PTR.delete(ev.pointerId);
+  if (drag && drag.id === ev.pointerId && drag.moved) eatClick = true;
+  if (PTR.size < 2) pinch = null;
+  if (PTR.size === 1 && (!drag || drag.id === ev.pointerId)) { const [id, p] = Array.from(PTR.entries())[0]; drag = { id, sx: p.x, sy: p.y, cx: cam.x, cy: cam.y, moved: true }; }
+  if (PTR.size === 0) drag = null;
+}
+cv.addEventListener('pointerup', ptrEnd);
+cv.addEventListener('pointercancel', ptrEnd);
+cv.addEventListener('wheel', ev => {
+  if (!S) return;
+  ev.preventDefault();
+  const p = canvasXY(ev), dy = ev.deltaMode === 1 ? ev.deltaY * 16 : ev.deltaMode === 2 ? ev.deltaY * 400 : ev.deltaY;
+  setCamAt((p.x - OX) / SCALE, (p.y - OY) / SCALE, p.x, p.y, cam.z * Math.exp(-clamp(dy, -300, 300) * 0.0016));
+}, { passive: false });
 cv.addEventListener('click', ev => {
+  if (eatClick) { eatClick = false; return; }
   if (!S) return;
   const w = toWorld(ev), h = hit(w);
   if (!h) { closePop(); return; }
@@ -3288,16 +3711,20 @@ cv.addEventListener('click', ev => {
   if (h.kind === 'person') selPerson = h.o.id; else selPerson = null;
   openPop({ kind: h.kind, o: h.o }, w.sx, w.sy);
   if (h.kind === 'person') selPerson = h.o.id;
-  draw(1, performance.now());
+  draw(1);
 });
+let ptrKind = 'mouse'; /* hover labels are for mouse and pen; a tap opens the card instead */
+for (const t of ['pointerdown', 'pointermove']) cv.addEventListener(t, ev => { ptrKind = ev.pointerType || 'mouse'; }, true);
 cv.addEventListener('mousemove', ev => {
   if (!S) return;
-  const w = toWorld(ev), h = hit(w), tip = $('tip');
-  if (!h) { tip.hidden = true; cv.style.cursor = 'crosshair'; return; }
+  const tip = $('tip');
+  if ((drag && drag.moved) || ptrKind === 'touch') { tip.hidden = true; return; }
+  const w = toWorld(ev), h = hit(w);
+  if (!h) { tip.hidden = true; cv.style.cursor = cam.z > 1.02 ? 'grab' : 'crosshair'; return; }
   const txt = h.kind === 'robot' ? h.o.id + ': ' + (h.o.charging ? 'charging' : h.o.state) : h.kind === 'person' ? (h.o.role === 'resident' ? nameOf(h.o) + (h.o.room ? ', ' + RK[h.o.room].name : '') : h.o.name) : h.o.name;
   tip.textContent = txt; tip.hidden = false;
   tip.style.left = clamp(w.sx, 60, CW - 60) + 'px'; tip.style.top = Math.max(26, w.sy) + 'px';
-  cv.style.cursor = h.kind === 'room' ? 'pointer' : 'pointer';
+  cv.style.cursor = 'pointer';
 });
 cv.addEventListener('mouseleave', () => { $('tip').hidden = true; });
 
@@ -3306,6 +3733,14 @@ $('play').addEventListener('click', () => setPlaying(!playing));
 document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => setSpeed(+b.dataset.sp)));
 $('reset').addEventListener('click', () => reset());
 scnSel.addEventListener('change', () => loadScenario(scnSel.value));
+$('zin').addEventListener('click', () => zoomBy(1.5));
+$('zout').addEventListener('click', () => zoomBy(1 / 1.5));
+$('zfit').addEventListener('click', () => fitView(false));
+$('zfol').addEventListener('click', () => setFollow(!follow));
+$('watch').addEventListener('click', () => { if (TR) exitTour(); else startTour(S ? S.scnId : scnSel.value); });
+$('watch2').addEventListener('click', () => { if (TR) exitTour(); else startTour(S ? S.scnId : scnSel.value); });
+$('texit').addEventListener('click', () => exitTour());
+$('tfree').addEventListener('click', () => exitTour());
 document.addEventListener('keydown', ev => {
   if (ev.key === 'Escape' && popInfo) { closePop(); return; }
   const t = ev.target, tag = t && t.tagName;
@@ -3314,48 +3749,357 @@ document.addEventListener('keydown', ev => {
   if (ev.key === ' ' || ev.code === 'Space') { if (tag === 'BUTTON' || tag === 'A') return; ev.preventDefault(); setPlaying(!playing); }
   else if (ev.key >= '1' && ev.key <= '4') setSpeed([1, 4, 16, 60][+ev.key - 1]);
   else if (ev.key === 'r' || ev.key === 'R') reset();
+  else if (ev.key === '+' || ev.key === '=') zoomBy(1.5);
+  else if (ev.key === '-' || ev.key === '_') zoomBy(1 / 1.5);
+  else if (ev.key === '0') fitView(false);
+  else if (ev.key === 'f' || ev.key === 'F') setFollow(!follow);
 });
 let resizeQ = false;
 window.addEventListener('resize', () => { if (resizeQ) return; resizeQ = true; requestAnimationFrame(() => { resizeQ = false; if (S) setCaption(); layout(); }); });
 
+/* ------------------------------------------------------------------ guided tour ("Watch the story") */
+let TR = null, tourStatus = 'idle', tourLoading = false, lastTour = null, tcKey = '';
+const ent = id => { if (typeof id === 'function') id = id(); return (id && (PERS[id] || RBY[id])) || null; };
+function tourOff() { const o = window.innerWidth > 700 ? { dx: 0.13 * (CW - 2 * PADX), dy: 0.15 * (CH - PADT - PADB) } : { dx: 0, dy: 0 }; if (TR && TR.dock) o.dx = -o.dx; return o; } /* card on the left: subject up and right of it; card docked right: up and left */
+function camAt(x, y, z) { const o = tourOff(), s = FIT * z; return { x: x - o.dx / s, y: y + o.dy / s, z }; } /* subject sits clear of the caption card */
+function dockFor(b, fn) { /* the card moves to the bottom right when the subject is in the south-west (Lounge, Community Hall), where the card would cover it */
+  if (window.innerWidth <= 700 || !fn) return false; if (b && b.dock) return b.dock === 'r';
+  const was = TR.dock; TR.dock = false; const c = fn(), o = tourOff(); TR.dock = was; if (!c) return false;
+  const sc = FIT * c.z, sx = c.x + o.dx / sc, sy = c.y - o.dy / sc; return sx < 22 && sy > 20;
+}
+const camXY = (x, y, z) => () => camAt(x, y, z);
+const camE = (id, z) => () => { const o = ent(id); return o ? camAt(o.x, o.y, z) : null; };
+function camBox(list, zmin, zmax, pad) {
+  return () => {
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, n = 0;
+    for (let it of list) { if (typeof it === 'function') it = it(); const o = typeof it === 'string' ? ent(it) : it; if (!o) continue; n++; x0 = Math.min(x0, o.x); y0 = Math.min(y0, o.y); x1 = Math.max(x1, o.x); y1 = Math.max(y1, o.y); }
+    if (!n) return null;
+    const narrow = window.innerWidth <= 700, vw = (CW - 2 * PADX) * (narrow ? 1 : 0.7), vh = (CH - PADT - PADB) * (narrow ? 1 : 0.66);
+    const z = clamp(Math.min(vw / ((x1 - x0 + 2 * pad) * FIT), vh / ((y1 - y0 + 2 * pad) * FIT)), zmin, zmax);
+    return camAt((x0 + x1) / 2, (y0 + y1) / 2, z);
+  };
+}
+function trigText() { return TR && TR.ev ? TR.ev.text : ''; }
+function evRid() { const m = /^(CARE-\d|SERVE-\d|ROUND-\d)\b/.exec(trigText()); return m ? m[1] : null; }
+function lastEv(re) { for (let i = S.events.length - 1; i >= 0; i--) if (re.test(S.events[i].text)) return S.events[i]; return null; }
+function statFor(intent, pid) {
+  for (const r of S.robots) { if (r.task && r.task.intent === intent && r.task.person === pid) return { r, T: r.task }; const T = r.queue.find(q => q.intent === intent && q.person === pid); if (T) return { r, T }; }
+  return null;
+}
+function personByName(n) { return S.people.find(p => p.name === n) || null; }
+const CHECK_RE = /^(\S+) wake-up check-in, (Room \d+): "[^"]*" (.+?) is awake/;
+const CALL_RE = /^Request via call button \((.+?)\): (.+?) would like some (.+)\.$/;
+const DELIV_RE = /^(SERVE-\d|CARE-\d|ROUND-\d): (.+?) (accepted|declined) (.+?)(?: \(offer logged\))?\.$/;
+const MED_RE = /^(CARE-\d|ROUND-\d|SERVE-\d) reminds (.+?): morning medication is due/;
+const CARE_RE = /^(Aide \d) is with (.+?) for morning care/;
+/* captions: a short title plus one sentence (about 20 words), held at least words / 3 seconds; details go to "more" (event log and the video transcript) */
+const TOURS = {
+  'morning-routine': () => [
+    { title: 'Twelve check-ins, one auction', ev: /wake-up check-ins auctioned/, max: 240, ff: 16, hold: 7,
+      pre: camXY(50, 6, 1.5), cam: camXY(50, 6, 1.7), rid: () => 'CARE-1',
+      text: 'Each robot bids its travel time, queue and battery, so the rooms spread across the fleet.',
+      more: () => { const e = lastEv(/wake-up check-ins auctioned/), m = e && /battery\): (.+)\.$/.exec(e.text); return 'At 07:30 the 12 wake-up check-ins go out as one auction' + (m ? ' (' + m[1] + ')' : '') + '.'; } },
+    { title: 'Greet the awake, let the asleep sleep', ev: CHECK_RE, max: 700, ff: 30, hold: 7,
+      pre: camXY(12, 5, 2.0), cam: camE(() => TR.rid, 2.4), mark: () => TR.rid,
+      text: () => { const m = CHECK_RE.exec(trigText()); return (m ? m[1] + ' greets ' + m[3] : 'A robot greets an awake resident') + '; anyone still asleep gets a re-check in 20 minutes.'; },
+      more: 'A resident who is still asleep is not woken: the robot logs it and books the re-check.' },
+    { title: 'A medication reminder', key: true, ev: MED_RE, max: 900, ff: 60, hold: 6.5,
+      pre: camXY(20, 8, 1.4),
+      pid: () => { const m = MED_RE.exec(trigText()), q = m && personByName(m[2]); return q ? q.id : null; },
+      rid: () => { const m = MED_RE.exec(trigText()); return m ? m[1] : 'CARE-1'; },
+      cam: camBox([() => TR.rid, () => TR.pid], 2.2, 2.6, 2.5), mark: () => TR.pid,
+      text: () => { const m = MED_RE.exec(trigText()); return TR.rid + ' tells ' + (m ? m[2] : 'the resident') + ' the medication is due, then notifies the nurse.'; },
+      more: 'Robots never handle medication: they remind, and the nurse brings and gives it.' },
+    { title: 'The nurse gives it', ev: /^Nurse is with (.+?) with the morning medication/, max: 1100, ff: 30, hold: 6,
+      cam: camBox([() => TR.pid, 'S1'], 2.2, 2.6, 2.5), mark: () => 'S1', rid: () => TR.rid,
+      pid: () => { const m = /^Nurse is with (.+?) with/.exec(trigText()), q = m && personByName(m[1]); return q ? q.id : TR.pid; },
+      text: () => { const m = /^Nurse is with (.+?) with/.exec(trigText()); return 'The nurse brings ' + (m ? m[1] : 'the resident') + ' the medication and gives it; the robot only reminded.'; } },
+    { title: 'Hands-on care stays with staff', ev: CARE_RE, max: 1300, ff: 60, hold: 7,
+      pre: camXY(27, 6, 1.5),
+      pid: () => { const m = CARE_RE.exec(trigText()), q = m && personByName(m[2]); return q ? q.id : null; },
+      cam: camBox([() => TR.pid], 2.2, 2.4, 3), mark: () => TR.pid, rid: () => TR.rid,
+      text: () => { const m = CARE_RE.exec(trigText()); return (m ? m[1] + ' helps ' + m[2] + ' get up' : 'An aide helps a resident get up') + '; the robots take the checks and errands around it.'; },
+      more: 'Personal care stays with staff.' },
+    { title: 'A call-button request, delivered', gate: CALL_RE, ev: DELIV_RE, max: 1700, ff: 60, hold: 6.5,
+      pre: camXY(36, 20, 1.15),
+      pid: () => { const m = DELIV_RE.exec(trigText()), q = m && personByName(m[2]); return q ? q.id : null; },
+      rid: () => { const m = DELIV_RE.exec(trigText()); return m ? m[1] : 'SERVE-1'; },
+      cam: camBox([() => TR.rid, () => TR.pid], 2.1, 2.5, 2.5), mark: () => TR.pid,
+      text: () => { const c = TR.gateEv, m = c && CALL_RE.exec(c.text); return (m ? m[2] + ' asked for ' + m[3] + ' at ' + c.clock.slice(0, 5) : 'A resident pressed the call button') + '; ' + TR.rid + ' won the bid and hands it over.'; },
+      more: 'The request became a task with an item, a person and a 20-minute deadline.' }
+  ],
+  'fall-response': () => [
+    { title: 'A normal morning at 10:05', at: 4, ff: 16, hold: 7,
+      pre: null, cam: camXY(52, 18, 1.6), rid: () => 'CARE-1', mark: () => 'R1',
+      text: 'Walter B. walks laps of the garden with his walker; CARE-1 chats with Henry C.',
+      more: 'CARE-2 leads the 10:00 music session and ROUND-1 is on a safety round.' },
+    { title: 'What the courtyard camera looks for', at: 60, ff: 30, hold: 7,
+      pre: camE('R1', 2.0), cam: camE('R1', 2.4), mark: () => 'R1', rid: () => 'CARE-1',
+      text: 'A simulated pose-keypoint detector raises a fall alert after 3 s lying on the ground.' },
+    { title: 'Fall detected: a STAT task', ev: /^Fall detected/, max: 1500, ff: 60, hold: 7.5,
+      pre: camE('R1', 2.0), rid: () => { const x = statFor('fall', 'R1'); return x ? x.r.id : 'CARE-1'; },
+      cam: camBox(['R1', () => TR.rid], 1.6, 2.3, 3.5), mark: () => 'R1',
+      text: () => { const x = statFor('fall', 'R1'); return (x ? x.r.id : 'The nearest companion') + ' is nearest' + (x && /Pre-empted/.test(x.T.why || '') ? ', pauses its chat' : '') + ' and heads over; the nurse and an aide are alerted.'; },
+      more: () => {
+        const x = statFor('fall', 'R1'), inc = P('R1').incident; let pre = x && /Pre-empted: (.+)\.$/.exec(x.T.why || '');
+        pre = pre ? pre[1].replace(/\s*\("[^"]*"\)/g, '') : '';
+        pre = pre.replace(/\.$/, '');
+        return 'The detector flags Walter B. on the ' + (inc ? inc.where : 'garden path') + ', and it becomes a STAT task' + (pre ? '; the robot pauses its ' + pre.charAt(0).toLowerCase() + pre.slice(1) : '') + '. The alert gives staff the exact spot.';
+      } },
+    { title: 'Beside him, not lifting him', key: true, ev: /is with Walter B\. \d+ s after detection/, max: 1700, ff: 16, hold: 7,
+      pre: camBox(['R1', () => TR.rid], 1.8, 2.4, 3), cam: camE('R1', 2.6), mark: () => TR.rid,
+      text: () => { const inc = P('R1').incident; return TR.rid + ' arrives ' + (inc && inc.robotAt != null && inc.detT != null ? Math.round(inc.robotAt - inc.detT) + ' s' : 'shortly') + ' after detection and stays, speaking calmly until staff arrive.'; },
+      more: 'It does not try to lift him.' },
+    { title: 'Staff on scene', ev: /on scene with Walter B\./, max: 1900, ff: 16, hold: 6,
+      cam: camE('R1', 2.5),
+      text: () => { const m = /^(.+?) on scene with Walter B\., (\d+) s after detection/.exec(trigText()); return (m ? m[1] + ' arrives ' + m[2] + ' s after detection' : 'Staff arrive') + '; ' + TR.rid + ' hands over and stays nearby.'; } },
+    { title: 'Staff help him up', ev: /help him up/, max: 2100, ff: 16, hold: 7,
+      cam: camE('R1', 2.3), mark: () => 'R1',
+      text: 'Staff help Walter B. up and to the Wellness Room; robots never lift a person.',
+      more: 'The full fall timeline (fall, detection, robot and staff on scene, helped up) goes into the log for the care record.' }
+  ],
+  'ar-family-visit': () => [
+    { title: 'Consent first', ev: /^Consent check: AR family visits consented/, max: 120, ff: 16, hold: 6,
+      pre: camE('CARE-1', 1.8), cam: camE('CARE-1', 2.1), rid: () => 'CARE-1', mark: () => 'CARE-1',
+      text: 'CARE-1 checks Grace O.\'s care plan: AR family visits are consented.',
+      more: 'Without consent on file, the task would stop here and log why.' },
+    { title: 'Reminiscence in the hall', ev: /leads a reminiscence session/, max: 240, ff: 16, hold: 6,
+      pre: camXY(13, 37, 1.8), cam: camXY(13, 37.5, 2.1), rid: () => 'CARE-2', mark: () => 'CARE-2', dock: 'r',
+      text: () => { const m = /: (\d+) residents invited/.exec(trigText()); return 'Meanwhile CARE-2 opens a music session in the Community Hall for ' + (m ? m[1] : 'several') + ' residents.'; },
+      more: 'Their minutes in the session count toward the activity KPI.' },
+    { title: 'Asking Grace O. in person', ev: /asks Grace O\.: /, max: 600, ff: 30, hold: 7,
+      pre: camE('CARE-1', 1.8), cam: camBox(['R8', 'CARE-1'], 2.2, 2.6, 2.5), rid: () => 'CARE-1', mark: () => 'R8',
+      text: 'CARE-1 asks Grace O. in Room 8; whether to go today is her choice.',
+      more: 'The care plan allows AR visits; the decision stays with her.' },
+    { title: 'Settled before the call', ev: /Grace O\. is settled in the Family Room/, max: 900, ff: 16, hold: 6.5,
+      pre: camE('R8', 2.0), cam: camXY(23, 21.5, 2.4), rid: () => 'CARE-1',
+      text: () => 'Grace O. is in the Family Room by ' + fmtClock(clockNow()) + ', ahead of the 14:36 call.',
+      more: 'She came at wheelchair pace with CARE-1, which waits beside the chair until the family member joins.' },
+    { title: 'The family joins', key: true, ev: /^AR presence session started/, max: 1200, ff: 30, hold: 7,
+      pre: camXY(23, 21, 2.2), cam: camXY(23, 20.2, 2.6), rid: () => 'CARE-1', mark: () => 'CARE-1',
+      text: 'A remote family member joins through the AR panel; CARE-1 stays beside Grace O.',
+      more: 'CARE-1 is the physical presence in the room for the 20-minute call.' },
+    { title: 'A haptic hand-hold', ev: /^Haptic hand-hold/, max: 1500, ff: 16, hold: 7,
+      cam: camXY(23, 20.2, 2.6), rid: () => 'CARE-1',
+      text: 'The family member\'s touch is rendered through CARE-1\'s hand, and Grace O. holds on.',
+      more: 'Each hand-hold is marked on the session bar under the map.' }
+  ],
+  'evening-night': () => [
+    { title: 'Evening rounds begin', at: 22, ff: 16, hold: 6,
+      pre: null, cam: camXY(34, 14, 1.6), rid: () => 'ROUND-1', mark: () => 'ROUND-1',
+      text: 'At 20:00 the building dims and ROUND-1 starts the even-room safety round.',
+      more: 'CARE-1 is on standby in the Lounge.' },
+    { title: 'Edith M. gets up', ev: /Edith M\. gets up from the Lounge/, max: 900, ff: 60, hold: 6,
+      pre: camXY(10, 24, 2.0), cam: camE('R7', 2.3), mark: () => 'R7', rid: () => 'CARE-1',
+      text: 'Edith M., who receives memory support, leaves the Lounge toward the main entrance.' },
+    { title: 'Exit-seeking detected', ev: /^Exit-seeking pattern: Edith M\./, max: 1000, ff: 16, hold: 6,
+      rid: () => { const x = statFor('wander', 'R7'); return x ? x.r.id : 'CARE-1'; },
+      cam: camBox(['R7', () => TR.rid], 1.7, 2.3, 3), mark: () => TR.rid,
+      text: () => TR.rid + ' takes the STAT task and the aide is notified; the exit stays locked.',
+      more: 'Only staff can release the main exit.' },
+    { title: 'The door stays locked', ev: /Main exit: Edith M\. tries the door/, max: 1100, ff: 16, hold: 6.5,
+      pre: camE('R7', 2.0), cam: camXY(60, 39, 2.3), mark: () => 'R7',
+      text: () => 'Edith M. tries the main exit; it stays locked while ' + TR.rid + ' comes down the corridor.' },
+    { title: 'Familiar music, an invitation', key: true, ev: /reaches Edith M\., plays familiar music/, max: 1200, ff: 16, hold: 7,
+      pre: camE('R7', 2.2), cam: camE('R7', 2.6), mark: () => TR.rid,
+      text: () => TR.rid + ' plays ' + (P('R7').music || 'music') + ' she knows and asks if she would like to walk back.',
+      more: 'The choice to walk back stays with her.' },
+    { title: 'Walking back together', ev: /escorts Edith M\./, max: 1300, ff: 16, hold: 6,
+      cam: camE('R7', 2.2),
+      text: 'They walk back to the Lounge side by side, at Edith M.\'s pace.',
+      more: 'Staff know where she is at every step.' },
+    { title: 'Handover to staff', ev: /hands Edith M\. over to|Edith M\. is settled but no staff member has arrived yet/, max: 1000, ff: 60, hold: 7,
+      pre: camE('R7', 2.0), cam: camE('R7', 2.4),
+      head: () => /no staff member/.test(trigText()) ? 'Escalated to the nurse' : 'Handover to staff',
+      text: () => { if (/no staff member/.test(trigText())) return 'No staff member came within 4 minutes, so ' + TR.rid + ' escalates to the nurse.';
+        const m = /over to (.+?) with a short summary/.exec(trigText()); return TR.rid + ' hands Edith M. over to ' + (m ? 'the ' + m[1].toLowerCase() : 'staff') + ' with a short summary.'; },
+      more: 'The log records the exit-seeking at 20:06, the redirect and that the exit stayed locked throughout.' }
+  ]
+};
+/* the end card keeps the payoff scene in view, up and right of the card, a little wider than the last beat */
+const TOUR_END = {
+  'morning-routine': () => { const q = TR && TR.pid ? ent(TR.pid) : null; return q ? camAt(q.x, q.y, 1.6) : camAt(36, 20, 1.2); },
+  'fall-response': () => { const inc = P('R1').incident; return inc && inc.x != null ? camAt(inc.x, inc.y, 1.7) : camE('R1', 1.7)(); },
+  'ar-family-visit': camXY(23, 20.2, 1.8),
+  'evening-night': camXY(56, 37, 1.6) /* the Lounge sits behind the card at the west edge; end on the exit that stayed locked */
+};
+function tourSummary(id) {
+  const k = kpiObj(), gap = [k.minClearance == null ? 'no approach' : k.minClearance.toFixed(2) + ' m', 'Smallest robot-person gap (rule: 0.5 m)'], near = [String(k.nearMisses), 'Near misses'];
+  if (id === 'morning-routine') return [[String(k.checkIns), 'Check-ins completed'], [k.staffMinutesReturned + ' min', 'Staff time returned'], gap, near];
+  if (id === 'fall-response') return [[String(k.fallsDetected), 'Falls detected'], [k.medianDetectToStaffS != null ? k.medianDetectToStaffS + ' s' : 'pending', 'Detection to staff on scene'], gap, near];
+  if (id === 'ar-family-visit') { const n = S.events.filter(e => /^Consent check: AR family visits consented|says yes today/.test(e.text)).length; return [[String(n), 'Consent checks before the call'], [k.activityResidentMinutes + ' min', 'Resident minutes in activities'], gap, near]; }
+  return [[String(k.wanderRedirected), 'Exit-seeking episodes redirected'], [String(k.checkIns), 'Check-ins completed'], gap, near];
+}
+function startTour(id) {
+  if (!SCN[id]) id = S ? S.scnId : 'morning-routine';
+  if (TR) { lastTour = TR; TR = null; }
+  closePop(); setFollow(false);
+  tourLoading = true; loadScenario(id); tourLoading = false;
+  TR = { id, beats: TOURS[id](), i: -1, phase: 'intro', t: 0, cursor: S.evSeq, acc: 0, done: false, key: false, camFn: () => ({ x: W / 2, y: H / 2, z: 1 }), ev: null, rid: 'CARE-1', pid: null, mark: null, dock: false, gateEv: null };
+  tourStatus = 'running'; tcKey = '';
+  setPlaying(true); setSpeed(1);
+  fitView(true); camT.k = 3.2;
+  $('tourcard').hidden = false; mapcard.classList.add('touring'); setWatchUI();
+  renderTourCard(true);
+  announce('Guided tour started: ' + S.sc.name + '. Press any key or click the map to explore on your own.');
+  return true;
+}
+function exitTour() {
+  if (!TR) return false;
+  lastTour = TR; tourStatus = TR.done ? 'done' : 'exited'; TR = null;
+  $('tourcard').hidden = true; $('tourcard').classList.remove('dockr'); mapcard.classList.remove('touring'); setWatchUI();
+  camT.k = 6; acc = 0; setSpeed(4); setPlaying(true);
+  return true;
+}
+function setWatchUI() { /* the top-bar Watch button toggles: it reads "Exit tour" while a tour runs */
+  const w = $('watch'), on = !!TR; w.innerHTML = on ? 'Exit<span class="wl"> tour</span>' : 'Watch<span class="wl"> the story</span>';
+  w.setAttribute('aria-label', on ? 'Exit the guided tour' : 'Watch the story (guided tour)'); w.setAttribute('aria-pressed', String(on));
+  const w2 = $('watch2'); w2.innerHTML = on ? 'Exit<span class="wl2"> tour</span>' : 'Watch<span class="wl2"> the story</span>'; w2.setAttribute('aria-pressed', String(on));
+}
+function tourDone() { return TR ? !!TR.done : (tourStatus === 'done' || tourStatus === 'exited'); }
+function tourBeats() {
+  const list = TR ? TR.beats : lastTour ? lastTour.beats : (S && TOURS[S.scnId] ? TOURS[S.scnId]() : []);
+  return list.map(b => ({ title: b._head || b.title, at: b._at != null ? b._at : null, clock: b._clock || null, key: !!b.key, text: b._text || null, more: b._more || null, skipped: !!b._skip }));
+}
+function beatReady(b) {
+  const evs = S.events;
+  if (b.ev) {
+    let k = evs.length - 1; while (k >= 0 && evs[k].seq > TR.cursor) k--;
+    for (k++; k < evs.length; k++) { const e = evs[k]; TR.cursor = e.seq;
+      if (b.gate && !TR.gateEv) { if (b.gate.test(e.text)) TR.gateEv = e; continue; } /* e.g. the delivery that answers the first call-button request */
+      if ((b.after == null || e.t >= b.after) && b.ev.test(e.text)) { TR.ev = e; return true; } }
+  } else TR.cursor = S.evSeq;
+  if (b.at != null && S.t >= b.at) { TR.ev = null; return true; }
+  if (b.max != null && S.t >= b.max) { TR.ev = null; if (b.ev) b._skip = true; return true; } /* an event beat that never came is skipped, never captioned */
+  return false;
+}
+function tourStep(simDt) { TR.acc += simDt; let n = 0; while (TR.acc >= DT && n < 2400) { stepSim(); TR.acc -= DT; n++; } }
+function nextBeat() {
+  TR.i++; TR.t = 0; TR.key = false; TR.mark = null; TR.gateEv = null;
+  if (TR.i >= TR.beats.length) { TR.phase = 'summary'; TR.dock = false; TR.camFn = TOUR_END[TR.id] || (() => ({ x: W / 2, y: H / 2, z: 1 })); camT.k = 2.4; setSpeed(1); TR.sum = tourSummary(TR.id); renderTourCard(true); announce('Tour summary. ' + TR.sum.map(s => s[1] + ': ' + s[0]).join('. ') + '. ' + SUM_NOTE.replace('{seed}', S.seed)); return; }
+  const b = TR.beats[TR.i]; b._skip = false;
+  TR.phase = 'ff'; TR.camFn = b.pre || null; TR.dock = b.pre ? dockFor(b, b.pre) : TR.dock; camT.k = 2.6; setSpeed(b.ff);
+  if (beatReady(b)) enterBeat(); else renderTourCard(true);
+}
+function enterBeat() {
+  const b = TR.beats[TR.i];
+  if (b._skip) { b._at = null; nextBeat(); return; }
+  TR.phase = 'beat'; TR.t = 0; TR.acc = 0; TR.key = !!b.key;
+  b._at = S.t; b._clock = fmtClock(clockNow(), true);
+  TR.pid = b.pid ? b.pid() : null;
+  TR.rid = b.rid ? b.rid() : (evRid() || TR.rid);
+  b._text = typeof b.text === 'function' ? b.text() : b.text;
+  b._more = (typeof b.more === 'function' ? b.more() : b.more) || '';
+  b._head = b.head ? b.head() : b.title;
+  TR.mark = b.mark ? b.mark() : null;
+  if (TR.rid && RBY[TR.rid] && TR.rid !== selRobot) select(TR.rid, true);
+  TR.camFn = b.cam || TR.camFn; TR.dock = dockFor(b, TR.camFn); camT.k = 3.2;
+  setSpeed(1);
+  renderTourCard(true);
+  announce('Step ' + (TR.i + 1) + ' of ' + TR.beats.length + ': ' + b._head + '. ' + b._text);
+}
+function tourTick(dt) {
+  const T = TR; T.t += dt;
+  if (T.phase === 'intro') { tourStep(dt); if (T.t >= 4.5) nextBeat(); }
+  else if (T.phase === 'ff') {
+    const b = T.beats[T.i];
+    let budget = T.acc + dt * b.ff, n = 0;
+    while (budget >= DT && n < 4000) { stepSim(); budget -= DT; n++; if (beatReady(b)) { enterBeat(); break; } }
+    if (T.phase === 'ff') T.acc = budget;
+  } else if (T.phase === 'beat') {
+    tourStep(dt);
+    if (T.t >= T.beats[T.i].hold) nextBeat();
+  } else if (T.phase === 'summary') { tourStep(dt); if (T.t >= 6) T.done = true; }
+}
+const SUM_NOTE = 'Simulated run, seed {seed}. These figures come from this simulation, not from a deployment. Simulated people also step around robots, so the gap checks the rule; it is not a safety result.';
+function renderTourCard(force) {
+  const T = TR; if (!T) return;
+  const n = T.beats.length, b = T.beats[T.i];
+  const frac = T.phase === 'intro' ? 0 : T.phase === 'summary' ? 1 : (T.i + (T.phase === 'beat' ? clamp(T.t / b.hold, 0, 1) : 0)) / n;
+  const fw = (frac * 100).toFixed(1) + '%', fill = $('tfill'); if (fill.style.width !== fw) fill.style.width = fw;
+  const ck = fmtClock(clockNow()), tc = $('tclock'); if (tc.textContent !== ck) tc.textContent = ck;
+  const key = T.phase + ':' + T.i + ':' + (T.dock ? 1 : 0);
+  if (!force && key === tcKey) return;
+  tcKey = key;
+  const card = $('tourcard'); card.classList.toggle('ff', T.phase === 'ff'); card.classList.toggle('dockr', !!T.dock);
+  let step, sp, title, text;
+  if (T.phase === 'intro') { step = 'Guided tour'; sp = '1x'; title = S.sc.name; text = 'About one minute. Press any key or click to explore.'; }
+  else if (T.phase === 'ff') { step = 'Step ' + (T.i + 1) + ' of ' + n; sp = 'Fast-forward ' + b.ff + 'x'; title = 'Next: ' + b.title; text = 'Skipping ahead at ' + b.ff + 'x. Every event still goes into the event log.'; }
+  else if (T.phase === 'beat') { step = 'Step ' + (T.i + 1) + ' of ' + n; sp = '1x'; title = b._head || b.title; text = b._text; }
+  else { step = 'Summary'; sp = '1x'; title = 'Summary of this run'; text = SUM_NOTE.replace('{seed}', S.seed); }
+  $('tstep').textContent = step; $('tspeed').textContent = sp; $('ttitle').textContent = title; $('ttext').textContent = text;
+  const sum = $('tsum'), summary = T.phase === 'summary';
+  sum.hidden = !summary;
+  sum.innerHTML = summary ? T.sum.map(s => '<div><b>' + esc(s[0]) + '</b><span>' + esc(s[1]) + '</span></div>').join('') : '';
+  $('texit').hidden = summary; $('tfree').hidden = !summary; $('tmail').hidden = !summary;
+}
+document.addEventListener('pointerdown', ev => { if (TR && !(ev.target && ev.target.closest && ev.target.closest('#tourcard, #watch, #watch2'))) exitTour(); }, true);
+document.addEventListener('wheel', ev => { if (TR && !(ev.target && ev.target.closest && ev.target.closest('#tourcard'))) exitTour(); }, { capture: true, passive: true });
+document.addEventListener('keydown', ev => {
+  if (!TR || ['Tab', 'Shift', 'Control', 'Alt', 'Meta', 'CapsLock'].includes(ev.key)) return;
+  const t = ev.target, press = ev.key === 'Enter' || ev.key === ' ' || ev.code === 'Space';
+  if (press && t && t.closest && t.closest('#tourcard')) return; /* Enter or Space on a tour card button presses that button */
+  exitTour();
+  if (press || ev.key === 'Escape') { /* the key only leaves the tour: no play/pause toggle, no press of the focused Watch button, so the sim keeps running */
+    const tag = t && t.tagName; if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') ev.preventDefault();
+    ev.stopImmediatePropagation();
+  }
+}, true);
+
 /* ------------------------------------------------------------------ public API (test hook) */
-function select(id, quiet) { if (!RBY[id]) return false; selRobot = id; if (S) { updateLoop(); updateFleet(); if (!quiet) draw(1, performance.now()); } return true; }
+function select(id, quiet) { if (!RBY[id]) return false; selRobot = id; if (S) { updateLoop(); updateFleet(); if (!quiet) draw(1); } return true; }
 function runFor(simSeconds) {
   const n = Math.max(0, Math.round((+simSeconds || 0) / DT));
   for (let i = 0; i < n; i++) stepSim();
   acc = 0;
-  draw(1, performance.now()); updateUI(true);
+  draw(1); updateUI(true);
   return { time: S.t, clock: fmtClock(clockNow()) };
 }
 let curSeed = 7;
 function loadScenario(id) {
   if (!SCN[id]) return false;
+  if (TR && !tourLoading) exitTour();
   closePop();
   newWorld(id, curSeed);
+  for (const k in BUB) delete BUB[k];
   scnSel.value = id; $('scnName').textContent = S.sc.name; setCaption();
   acc = 0; selRobot = 'CARE-1'; buildExamples();
   try { const u = new URL(location.href); if (u.searchParams.get('scenario') !== id) { u.searchParams.set('scenario', id); history.replaceState(null, '', u.toString()); } } catch (e) { /* file:// may refuse; harmless */ }
   $('parsed').innerHTML = '';
   buildTimeline(); updateLog(true); updateUI(true);
+  fitView(true);
   layout();
   return true;
 }
 function reset() { return loadScenario(S ? S.scnId : 'morning-routine'); }
-function setCaption() { const c = $('cap'); c.textContent = window.innerWidth < 1400 && S.sc.short ? S.sc.short : S.sc.caption; c.title = S.sc.caption; }
+function setCaption() { const c = $('cap'); c.textContent = window.innerWidth < 1700 && S.sc.short ? S.sc.short : S.sc.caption; c.title = S.sc.caption; }
 
-/* ------------------------------------------------------------------ main loop */
-function frame(now) {
-  if (!lastFrame) lastFrame = now;
-  let dt = (now - lastFrame) / 1000; lastFrame = now;
-  if (dt > 0.25) dt = 0.25;
-  if (playing && S) {
+/* ------------------------------------------------------------------ main loop: one tick = tour, camera, sim steps, UI, render (frame(dt) runs exactly this) */
+function tickFrame(dt) {
+  wclock += dt;
+  if (TR) tourTick(dt);
+  else if (playing && S) {
     acc += dt * speed; let n = 0;
     while (acc >= DT && n < 2400) { stepSim(); acc -= DT; n++; }
     if (n >= 2400) acc = 0;
   }
-  draw(playing ? clamp(acc / DT, 0, 1) : 1, now);
-  if (now - uiAt > 250) { uiAt = now; updateUI(false); }
-  requestAnimationFrame(frame);
+  camTick(dt);
+  draw(TR ? clamp(TR.acc / DT, 0, 1) : playing ? clamp(acc / DT, 0, 1) : 1);
+  if (wclock - uiAt >= 0.25) { uiAt = wclock; updateUI(false); }
+  if (TR) renderTourCard(false);
+}
+let rafId = 0, rafPaused = false, lastFrame = 0;
+function rafLoop(now) {
+  rafId = 0; if (rafPaused) return;
+  let dt = lastFrame ? (now - lastFrame) / 1000 : 0; lastFrame = now;
+  tickFrame(clamp(dt, 0, 0.25));
+  rafId = requestAnimationFrame(rafLoop);
+}
+function pauseRaf(v) {
+  rafPaused = !!v;
+  if (rafPaused) { if (rafId) cancelAnimationFrame(rafId); rafId = 0; }
+  else if (!rafId) { lastFrame = 0; rafId = requestAnimationFrame(rafLoop); }
+  return rafPaused;
 }
 
 (function init() {
@@ -3374,9 +4118,16 @@ function frame(now) {
     scenarios: () => SCN_IDS.slice(),
     loadScenario: id => loadScenario(id),
     reset: () => reset(),
-    select: id => select(id)
+    select: id => select(id),
+    frame: dt => { tickFrame(clamp(+dt || 0, 0, 0.25)); return { time: S.t, clock: fmtClock(clockNow()) }; },
+    pauseRaf: v => pauseRaf(v),
+    view: () => ({ x: +cam.x.toFixed(3), y: +cam.y.toFixed(3), zoom: +cam.z.toFixed(3), follow, scale: SCALE, ox: OX, oy: OY, fit: FIT, cw: CW, ch: CH, selected: selRobot }),
+    tour: Object.freeze({ start: id => startTour(String(id || '')), done: () => tourDone(), beats: () => tourBeats(), key: () => !!(TR && TR.phase === 'beat' && TR.key), exit: () => exitTour(),
+      caption: () => { if (!TR) return null; const b = TR.beats[TR.i], sum = TR.phase === 'summary'; /* what the caption card shows right now (for the video transcript) */
+        return { phase: TR.phase, i: TR.i, n: TR.beats.length, title: $('ttitle').textContent, text: sum ? '' : $('ttext').textContent, more: TR.phase === 'beat' && b ? b._more || '' : '', sum: sum ? TR.sum : null, note: sum ? $('ttext').textContent : '' }; } })
   });
-  requestAnimationFrame(frame);
+  if (qp.get('tour') === '1') startTour(S.scnId);
+  rafId = requestAnimationFrame(rafLoop);
 })();
 })();
 </script>
