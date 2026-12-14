@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Agentic Robots — physical AI for healthcare &amp; hospitality</title>
+<title>Agentic Robots: physical AI for healthcare &amp; hospitality</title>
 <meta name="description" content="Agentic Robots builds humanoid robots with augmented reality and tactile feedback to reconnect families in senior living, plus autonomous service &amp; delivery robots for hotels and hospitals.">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#06070d">
@@ -14,7 +14,7 @@
 <meta property="og:url" content="https://agentic-robots.ai/">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Agentic Robots">
-<meta name="twitter:description" content="Physical AI for healthcare &amp; hospitality — humanoid robots, AR, and autonomous service.">
+<meta name="twitter:description" content="Physical AI for healthcare &amp; hospitality: humanoid robots, AR, and autonomous service.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Organization","name":"Agentic Robots","url":"https://agentic-robots.ai/","email":"hello@agentic-robots.ai","description":"Physical AI for healthcare and hospitality: humanoid robots with augmented reality and tactile feedback for senior living, and autonomous service and delivery robots for hotels and hospitals.","sameAs":["https://kulbir-singh-ahluwalia.com"]}
@@ -40,18 +40,26 @@
   .btn.primary:hover{filter:brightness(1.08);transform:translateY(-1px)}
   .btn.ghost{border-color:var(--line);color:var(--fg)}
   .btn.ghost:hover{border-color:#34405c;background:#11141f}
+  .btn.live{display:inline-flex;align-items:center;gap:10px;border-color:rgba(45,212,191,.42);background:rgba(45,212,191,.06)}
+  .btn.live:hover{border-color:var(--care);background:rgba(45,212,191,.12)}
   .eyebrow{font-weight:700;font-size:12.5px;letter-spacing:.16em;text-transform:uppercase}
+  /* live indicator dot */
+  .ldot{flex:none;display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--care);box-shadow:0 0 0 0 rgba(45,212,191,.55);animation:ping 2.2s ease-out infinite}
+  @keyframes ping{0%{box-shadow:0 0 0 0 rgba(45,212,191,.55)}75%,100%{box-shadow:0 0 0 9px rgba(45,212,191,0)}}
   /* nav */
   header{position:sticky;top:0;z-index:60;backdrop-filter:blur(12px);background:rgba(6,7,13,.72);border-bottom:1px solid var(--line)}
   nav{display:flex;align-items:center;justify-content:space-between;height:68px}
-  .logo{display:flex;align-items:center;gap:11px;font-weight:750;letter-spacing:-.01em}
+  .logo{display:flex;align-items:center;gap:11px;font-weight:750;letter-spacing:-.01em;white-space:nowrap}
   .logo .dot{width:12px;height:12px;border-radius:50%;background:linear-gradient(135deg,var(--care),var(--host));box-shadow:0 0 16px rgba(129,140,248,.7)}
   .navlinks{display:flex;gap:28px;align-items:center}
   .navlinks a{color:var(--muted);font-size:14.5px;font-weight:500}
   .navlinks a:hover{color:var(--fg)}
-  @media(max-width:720px){.navlinks .l{display:none}}
+  .navlinks a.nd{display:inline-flex;align-items:center;gap:8px;color:var(--fg);padding:6px 12px;border:1px solid rgba(45,212,191,.35);border-radius:999px;background:rgba(45,212,191,.06)}
+  .navlinks a.nd:hover{border-color:var(--care)}
+  .navlinks .btn{white-space:nowrap}
+  @media(max-width:720px){.navlinks .l{display:none}.navlinks{gap:12px}.navlinks .btn{padding:9px 14px;font-size:14px}.navlinks a.nd{padding:5px 10px}.navlinks .nd .ldot{display:none}}
   /* hero */
-  .hero{position:relative;padding:128px 0 92px;text-align:center}
+  .hero{position:relative;padding:128px 0 92px;text-align:center;overflow-x:clip}
   .hero::before{content:"";position:absolute;inset:-15% -20% auto -20%;height:680px;z-index:-1;
     background:radial-gradient(540px 320px at 32% 8%,rgba(45,212,191,.20),transparent 70%),
                radial-gradient(560px 340px at 70% 0%,rgba(129,140,248,.22),transparent 70%)}
@@ -61,6 +69,7 @@
   .grad{background:linear-gradient(100deg,var(--care),var(--host) 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
   .sub{margin:26px auto 0;max-width:62ch;font-size:clamp(16px,2vw,20px);color:var(--muted)}
   .hero .cta{margin-top:38px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  @media(max-width:520px){.hero .cta{flex-direction:column;align-items:stretch;max-width:320px;margin-left:auto;margin-right:auto}.hero .cta .btn{text-align:center;justify-content:center}}
   .trust{margin-top:46px;color:#69728a;font-size:13px;letter-spacing:.06em}
   .trust b{color:#aab3c8;font-weight:600}
   /* sections */
@@ -87,6 +96,62 @@
   .chips{display:flex;flex-wrap:wrap;gap:10px;position:relative}
   .chip{font-size:13px;padding:9px 13px;border-radius:10px;background:#0c0f1c;border:1px solid var(--line);color:#bcc4d6}
   .viz .big{font-size:54px;margin-bottom:14px;position:relative}
+  /* live simulations */
+  .live{position:relative;overflow-x:clip}
+  .live::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+    background:radial-gradient(620px 360px at 16% 38%,rgba(45,212,191,.10),transparent 70%),
+               radial-gradient(660px 380px at 86% 62%,rgba(129,140,248,.13),transparent 70%)}
+  .live-head{display:flex;justify-content:space-between;align-items:flex-end;gap:22px;flex-wrap:wrap}
+  .live-head .eyebrow{display:inline-flex;align-items:center;gap:10px;color:var(--care)}
+  .live-head h2{max-width:18ch}
+  .nw{white-space:nowrap}
+  .sims{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:42px}
+  @media(max-width:900px){.sims{grid-template-columns:1fr}}
+  .sim{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:22px;overflow:hidden;
+    background:linear-gradient(180deg,var(--panel),#080a14);transition:transform .18s,border-color .18s,box-shadow .18s}
+  .sim:hover{transform:translateY(-3px)}
+  .sim.host:hover{border-color:rgba(129,140,248,.5);box-shadow:0 22px 60px -28px rgba(129,140,248,.55)}
+  .sim.care:hover{border-color:rgba(45,212,191,.5);box-shadow:0 22px 60px -28px rgba(45,212,191,.5)}
+  .sim .media{position:relative;display:block;aspect-ratio:1200/630;background:#080b16;border-bottom:1px solid var(--line);overflow:hidden}
+  .sim .media svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .badge{position:absolute;left:12px;top:12px;font-size:10.5px;font-weight:800;letter-spacing:.16em;padding:5px 9px;border-radius:7px;
+    background:rgba(6,7,13,.82);border:1px solid #34405c;color:var(--fg)}
+  .place{position:absolute;left:12px;bottom:12px;display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;padding:5px 11px;
+    border-radius:999px;background:rgba(6,7,13,.82);border:1px solid #2a3350;color:#d4d9e6}
+  .place i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+  .play{position:absolute;right:12px;top:12px;font-size:12px;font-weight:700;padding:6px 11px;border-radius:999px;
+    background:rgba(6,7,13,.82);border:1px solid #34405c;color:var(--fg);opacity:0;transition:opacity .18s}
+  .sim .media:hover .play{opacity:1}
+  .sim .body{display:flex;flex-direction:column;gap:16px;padding:24px 24px 26px;flex:1}
+  .sim h3{font-size:clamp(20px,2.1vw,23px);letter-spacing:-.015em;line-height:1.25;margin-top:-6px}
+  .sim .desc{color:var(--muted);font-size:15.5px}
+  .bots{list-style:none;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;font-weight:700;letter-spacing:.04em;color:#c6cdde}
+  .bots li{display:inline-flex;align-items:center;gap:6px}
+  .bots i{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+  .try{display:flex;align-items:center;gap:10px;padding:10px 13px;border:1px solid var(--line);border-radius:11px;background:#070912;min-width:0}
+  .try .k{flex:none;font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .try code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .try .caret{flex:none;width:7px;height:15px;border-radius:1px;background:var(--c);animation:blink 1.1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .scen-l{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:-6px}
+  .scen{list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+  .scen a{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;padding:8px 12px;border-radius:10px;background:#0c0f1c;border:1px solid var(--line);color:#c6cdde;transition:.16s}
+  .scen a:hover{color:var(--fg);background:#11141f}
+  .scen .t{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;color:var(--c)}
+  .sim.host .scen a:hover{border-color:rgba(129,140,248,.6)} .sim.care .scen a:hover{border-color:rgba(45,212,191,.6)}
+  .sim .go{margin-top:auto;padding-top:4px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .sim .go small{color:var(--muted);font-size:13px}
+  @media(max-width:520px){.sim .body{padding:20px 18px 22px}.sim .go .btn{flex:1 1 100%;text-align:center}
+    .badge{left:8px;top:8px;font-size:9px;padding:3px 7px}.place{left:8px;bottom:8px;font-size:10.5px;padding:3px 9px}.sim .eyebrow{font-size:11px;letter-spacing:.1em}}
+  .honest{margin-top:26px;display:flex;gap:12px;align-items:flex-start;padding:16px 18px;border:1px dashed #2a3350;border-radius:14px;color:var(--muted);font-size:14px}
+  .honest b{color:#c6cdde}
+  .honest a{color:var(--fg);text-decoration:underline;text-decoration-color:#46526f;text-underline-offset:3px;white-space:nowrap}
+  .honest a:hover{text-decoration-color:var(--care)}
+  /* floor-plan illustrations */
+  .plan text{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .plan .lb{font-size:7.5px;font-weight:700;letter-spacing:.12em;fill:#7d87a3}
+  .plan .nm{font-size:6.5px;font-weight:600;fill:#5d6784}
+  .plan .id{font-size:7px;font-weight:800;letter-spacing:.03em}
   /* markets */
   .markets{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:46px}
   .mk{background:linear-gradient(180deg,var(--panel),#080a14);border:1px solid var(--line);border-radius:var(--r);padding:26px;transition:.18s}
@@ -105,7 +170,7 @@
   footer{border-top:1px solid var(--line);padding:42px 0;color:var(--muted);font-size:14px}
   .frow{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
   footer a:hover{color:var(--fg)}
-  @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important;animation:none!important}.sim:hover{transform:none}}
 </style>
 </head>
 <body>
@@ -115,6 +180,7 @@
   <div class="navlinks">
     <a class="l" href="#healthcare">Healthcare</a>
     <a class="l" href="#hospitality">Hospitality</a>
+    <a class="nd" href="/demos/"><span class="ldot" aria-hidden="true"></span>Demos</a>
     <a class="l" href="#vision">Vision</a>
     <a class="btn primary" href="mailto:hello@agentic-robots.ai">Partner with us</a>
   </div>
@@ -124,9 +190,10 @@
   <section class="hero"><div class="wrap">
     <span class="pill"><span class="g" aria-hidden="true"></span> Physical AI for healthcare &amp; hospitality</span>
     <h1>Robots and <span class="grad">augmented reality</span>, in the places that care for people.</h1>
-    <p class="sub">We build humanoid robots — with augmented reality and real tactile feedback — that reconnect families with their loved ones in senior living, plus autonomous service and delivery robots for hotels and hospitals. So caregivers and staff can focus on people.</p>
+    <p class="sub">We build humanoid robots, with augmented reality and real tactile feedback, that reconnect families with their loved ones in senior living, plus autonomous service and delivery robots for hotels and hospitals. So caregivers and staff can focus on people.</p>
     <div class="cta">
       <a class="btn primary" href="mailto:hello@agentic-robots.ai">Partner with us</a>
+      <a class="btn ghost live" href="/demos/"><span class="ldot" aria-hidden="true"></span>Try the live demos</a>
       <a class="btn ghost" href="#healthcare">What we build ↓</a>
     </div>
     <div class="trust">Built for <b>senior&#8209;living communities</b> · <b>hotels &amp; resorts</b> · <b>hospitals &amp; clinics</b></div>
@@ -138,12 +205,12 @@
       <div class="copy">
         <span class="eyebrow">Healthcare · Senior living</span>
         <h2>Humanoid robots with AR and touch that reconnect families with their loved ones.</h2>
-        <p class="lede">Humanoid companions that pair augmented reality with real tactile, haptic feedback — so a visit from family feels present and physical, not trapped behind a screen. Designed with caregivers, built for dignity.</p>
+        <p class="lede">Humanoid companions that pair augmented reality with real tactile, haptic feedback, so a visit from family feels present and physical, not trapped behind a screen. Designed with caregivers, built for dignity.</p>
         <ul class="feat">
-          <li><span class="tick" aria-hidden="true">✓</span><span><b>Family presence you can feel</b> — AR + haptic feedback brings distant loved ones into the room with a sense of touch, not just video.</span></li>
-          <li><span class="tick" aria-hidden="true">✓</span><span><b>Companionship &amp; engagement</b> — a humanoid presence for conversation, reminiscence, and daily routine.</span></li>
-          <li><span class="tick" aria-hidden="true">✓</span><span><b>Memory &amp; calm</b> — familiar places, music, and memories rendered around the resident to spark recall and ease anxiety.</span></li>
-          <li><span class="tick" aria-hidden="true">✓</span><span><b>Caregiver insight</b> — lightweight dashboards so staff see what helps each resident, without the clipboard.</span></li>
+          <li><span class="tick" aria-hidden="true">✓</span><span><b>Family presence you can feel:</b> AR + haptic feedback brings distant loved ones into the room with a sense of touch, not just video.</span></li>
+          <li><span class="tick" aria-hidden="true">✓</span><span><b>Companionship &amp; engagement:</b> a humanoid presence for conversation, reminiscence, and daily routine.</span></li>
+          <li><span class="tick" aria-hidden="true">✓</span><span><b>Memory &amp; calm:</b> familiar places, music, and memories rendered around the resident to spark recall and ease anxiety.</span></li>
+          <li><span class="tick" aria-hidden="true">✓</span><span><b>Caregiver insight:</b> lightweight dashboards so staff see what helps each resident, without the clipboard.</span></li>
         </ul>
       </div>
       <div class="viz care"><span class="glow" aria-hidden="true"></span>
@@ -163,12 +230,12 @@
       <div class="copy">
         <span class="eyebrow">Hospitality · Hotels &amp; hospitals</span>
         <h2>Humanoid service robots for housekeeping and delivery that never clock out.</h2>
-        <p class="lede">Fleets of humanoid, human&#8209;aware robots — in the spirit of modern general&#8209;purpose humanoid platforms — that handle the legwork inside hotels and hospitals: navigating elevators, corridors, and crowds safely, 24/7, so your team isn't running deliveries all shift.</p>
+        <p class="lede">Fleets of humanoid, human&#8209;aware robots (in the spirit of modern general&#8209;purpose humanoid platforms) that handle the legwork inside hotels and hospitals: navigating elevators, corridors, and crowds safely, 24/7, so your team isn't running deliveries all shift.</p>
         <ul class="feat">
-          <li><span class="tick" aria-hidden="true">✓</span><span><b>In&#8209;hotel food &amp; room&#8209;service delivery</b> — meals, towels, and amenities to the door, autonomously.</span></li>
-          <li><span class="tick" aria-hidden="true">✓</span><span><b>Hospital medicine &amp; supply runs</b> — secure, traceable delivery of medications and supplies between wards.</span></li>
-          <li><span class="tick" aria-hidden="true">✓</span><span><b>Housekeeping support</b> — restocking, linen and waste runs that free staff for guest&#8209; and patient&#8209;facing work.</span></li>
-          <li><span class="tick" aria-hidden="true">✓</span><span><b>Elevator &amp; door integration + safe navigation</b> — robots that ride lifts, open doors, and move politely around people.</span></li>
+          <li><span class="tick" aria-hidden="true">✓</span><span><b>In&#8209;hotel food &amp; room&#8209;service delivery:</b> meals, towels, and amenities to the door, autonomously.</span></li>
+          <li><span class="tick" aria-hidden="true">✓</span><span><b>Hospital medicine &amp; supply runs:</b> secure, traceable delivery of medications and supplies between wards.</span></li>
+          <li><span class="tick" aria-hidden="true">✓</span><span><b>Housekeeping support:</b> restocking, linen and waste runs that free staff for guest&#8209; and patient&#8209;facing work.</span></li>
+          <li><span class="tick" aria-hidden="true">✓</span><span><b>Elevator &amp; door integration + safe navigation:</b> robots that ride lifts, open doors, and move politely around people.</span></li>
         </ul>
       </div>
       <div class="viz host"><span class="glow" aria-hidden="true"></span>
@@ -182,13 +249,245 @@
     </div>
   </div></section>
 
+  <!-- LIVE SIMULATIONS: two interactive demos, linked into /demos/ with fixed scenario ids -->
+  <section id="live" class="live" aria-labelledby="live-title"><div class="wrap">
+    <div class="live-head">
+      <div>
+        <span class="eyebrow"><span class="ldot" aria-hidden="true"></span>Live simulations</span>
+        <h2 id="live-title">Drive a robot fleet, <span class="grad nw">live in your browser.</span></h2>
+        <p class="lede">Two interactive simulations of the agent loop we are building: perceive, plan, act, verify. Give the fleet a task, then watch robots bid for it, route around people and hand off to staff.</p>
+      </div>
+      <a class="btn ghost" href="/demos/">All demos &amp; how they work &rarr;</a>
+    </div>
+
+    <div class="sims">
+      <!-- Hospital card -->
+      <article class="sim host" aria-labelledby="sim-hospital-title">
+        <a class="media" href="/demos/hospital/?scenario=med-pass" tabindex="-1" aria-hidden="true">
+          <svg class="plan" viewBox="0 0 600 315" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+            <defs>
+              <pattern id="hp-grid" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" fill="none" stroke="#fff" stroke-opacity=".035"/></pattern>
+              <radialGradient id="hp-gi"><stop offset="0" stop-color="#818cf8" stop-opacity=".6"/><stop offset="1" stop-color="#818cf8" stop-opacity="0"/></radialGradient>
+              <radialGradient id="hp-gt"><stop offset="0" stop-color="#2dd4bf" stop-opacity=".6"/><stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/></radialGradient>
+              <radialGradient id="hp-ga"><stop offset="0" stop-color="#fbbf24" stop-opacity=".5"/><stop offset="1" stop-color="#fbbf24" stop-opacity="0"/></radialGradient>
+              <radialGradient id="hp-gv"><stop offset="0" stop-color="#c084fc" stop-opacity=".65"/><stop offset="1" stop-color="#c084fc" stop-opacity="0"/></radialGradient>
+            </defs>
+            <rect width="600" height="315" fill="#080b16"/>
+            <path d="M14 76H586V112H14ZM14 186H586V222H14ZM300 112H330V186H300Z" fill="#0d1124"/>
+            <rect width="600" height="315" fill="url(#hp-grid)"/>
+            <g stroke="#2a3350" stroke-width="1.5">
+              <g fill="#818cf8" fill-opacity=".07">
+                <rect x="14" y="14" width="45" height="62"/><rect x="59" y="14" width="45" height="62"/><rect x="104" y="14" width="45" height="62"/><rect x="149" y="14" width="45" height="62"/><rect x="194" y="14" width="45" height="62"/><rect x="239" y="14" width="45" height="62"/><rect x="284" y="14" width="45" height="62"/><rect x="329" y="14" width="45" height="62"/>
+                <rect x="14" y="222" width="45" height="79"/><rect x="59" y="222" width="45" height="79"/><rect x="104" y="222" width="45" height="79"/><rect x="149" y="222" width="45" height="79"/><rect x="194" y="222" width="45" height="79"/><rect x="239" y="222" width="45" height="79"/><rect x="284" y="222" width="45" height="79"/><rect x="329" y="222" width="45" height="79"/>
+                <rect x="104" y="112" width="80" height="74"/><rect x="184" y="112" width="116" height="74" fill-opacity=".11"/><rect x="330" y="112" width="100" height="74" fill-opacity=".04"/>
+              </g>
+              <g fill="#2dd4bf" fill-opacity=".07">
+                <rect x="374" y="14" width="90" height="62"/><rect x="14" y="112" width="90" height="74"/><rect x="374" y="222" width="90" height="79"/><rect x="464" y="222" width="122" height="79"/>
+              </g>
+              <rect x="464" y="14" width="122" height="62" fill="#94a3b8" fill-opacity=".05"/>
+              <rect x="430" y="112" width="156" height="74" fill="#f472b6" fill-opacity=".06"/>
+            </g>
+            <rect x="284" y="222" width="45" height="79" fill="#c084fc" fill-opacity=".06"><animate attributeName="fill-opacity" values=".04;.13;.04" dur="2.6s" repeatCount="indefinite"/></rect>
+            <rect x="14" y="14" width="572" height="287" fill="none" stroke="#2f3a5c" stroke-width="2"/>
+            <path fill="none" stroke="#0d1124" stroke-width="3.2" d="M30 76h13M75 76h13M120 76h13M165 76h13M210 76h13M255 76h13M300 76h13M345 76h13M392 76h54M480 76h90M52 112h14M137 112h14M222 112h40M500 112h16M373 186h14M540 186h16M30 222h13M75 222h13M120 222h13M165 222h13M210 222h13M255 222h13M300 222h13M345 222h13M392 222h54M480 222h90"/>
+            <g fill="#1a2140">
+              <rect x="21" y="22" width="13" height="24" rx="3"/><rect x="66" y="22" width="13" height="24" rx="3"/><rect x="111" y="22" width="13" height="24" rx="3"/><rect x="156" y="22" width="13" height="24" rx="3"/><rect x="201" y="22" width="13" height="24" rx="3"/><rect x="246" y="22" width="13" height="24" rx="3"/><rect x="291" y="22" width="13" height="24" rx="3"/><rect x="336" y="22" width="13" height="24" rx="3"/>
+              <rect x="21" y="268" width="13" height="24" rx="3"/><rect x="66" y="268" width="13" height="24" rx="3"/><rect x="111" y="268" width="13" height="24" rx="3"/><rect x="156" y="268" width="13" height="24" rx="3"/><rect x="201" y="268" width="13" height="24" rx="3"/><rect x="246" y="268" width="13" height="24" rx="3"/><rect x="291" y="268" width="13" height="24" rx="3"/><rect x="336" y="268" width="13" height="24" rx="3"/>
+              <rect x="192" y="158" width="13" height="22" rx="3"/><rect x="221" y="158" width="13" height="22" rx="3"/><rect x="250" y="158" width="13" height="22" rx="3"/><rect x="279" y="158" width="13" height="22" rx="3"/>
+              <rect x="22" y="150" width="74" height="8" rx="2"/><rect x="112" y="150" width="64" height="8" rx="2"/>
+              <rect x="338" y="122" width="84" height="7" rx="2"/><rect x="338" y="137" width="84" height="7" rx="2"/>
+              <rect x="384" y="26" width="62" height="9" rx="3"/><rect x="437" y="26" width="9" height="32" rx="3"/><rect x="480" y="236" width="90" height="9" rx="3"/>
+              <rect x="444" y="140" width="24" height="11" rx="3"/><rect x="480" y="140" width="24" height="11" rx="3"/><rect x="516" y="140" width="24" height="11" rx="3"/>
+            </g>
+            <path d="M213 140V186M242 140V186M271 140V186" stroke="#2a3350" stroke-dasharray="2 3"/>
+            <g fill="#121831" stroke="#3a4670"><rect x="498" y="18" width="28" height="22" rx="2"/><rect x="540" y="18" width="28" height="22" rx="2"/></g>
+            <path d="M508 32l4-6 4 6zM550 26l4 6 4-6z" fill="#7d87a3"/>
+            <g fill="#2dd4bf" fill-opacity=".12" stroke="#2dd4bf" stroke-opacity=".6"><rect x="384" y="282" width="16" height="10" rx="2"/><rect x="410" y="282" width="16" height="10" rx="2"/><rect x="436" y="282" width="16" height="10" rx="2"/></g>
+            <g class="lb"><text x="380" y="68">NURSES</text><text x="470" y="56">ELEVATORS</text><text x="20" y="180">PHARMACY</text><text x="110" y="180">LAB</text><text x="190" y="128">ICU</text><text x="338" y="178">SUPPLY</text><text x="438" y="128">EMERGENCY</text><text x="380" y="252">DOCK</text><text x="470" y="292">NURSES</text></g>
+            <g class="nm"><text x="18" y="70">201</text><text x="63" y="70">202</text><text x="108" y="70">203</text><text x="153" y="70">204</text><text x="198" y="70">205</text><text x="243" y="70">206</text><text x="288" y="70">207</text><text x="333" y="70">208</text><text x="18" y="234">211</text><text x="63" y="234">212</text><text x="108" y="234">213</text><text x="153" y="234">214</text><text x="198" y="234">215</text><text x="243" y="234">216</text><text x="288" y="234">217</text><text x="333" y="234">218</text></g>
+            <g fill="#f5c38b"><circle cx="27.5" cy="31" r="3.2"/><circle cx="117.5" cy="31" r="3.2"/><circle cx="162.5" cy="31" r="3.2"/><circle cx="252.5" cy="31" r="3.2"/><circle cx="342.5" cy="31" r="3.2"/><circle cx="27.5" cy="283" r="3.2"/><circle cx="72.5" cy="283" r="3.2"/><circle cx="162.5" cy="283" r="3.2"/><circle cx="207.5" cy="283" r="3.2"/><circle cx="342.5" cy="283" r="3.2"/><circle cx="198.5" cy="168" r="3.2"/><circle cx="227.5" cy="168" r="3.2"/><circle cx="256.5" cy="168" r="3.2"/><circle cx="285.5" cy="168" r="3.2"/><circle cx="456" cy="145.5" r="3.2"/><circle cx="528" cy="145.5" r="3.2"/><circle cx="90" cy="198" r="3.4"/></g>
+            <path d="M95.5 191v13" stroke="#97a1b8" stroke-width="1"/>
+            <g fill="#eef1f8" stroke="#2dd4bf" stroke-width="1.3"><circle cx="404" cy="46" r="3.4"/><circle cx="428" cy="50" r="3.4"/><circle cx="236" cy="140" r="3.4"/><circle cx="560" cy="160" r="3.4"/><circle cx="498" cy="262" r="3.4"/><circle cx="540" cy="266" r="3.4"/><circle cx="40" cy="136" r="3.4"/>
+              <g><circle r="3.4"/><animateMotion dur="16s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;0" keyTimes="0;.5;1" path="M568 214H404"/></g>
+            </g>
+            <circle cx="575" cy="58" r="3.2" fill="#aab3c8"/>
+            <g fill="none" stroke-width="1.3" stroke-dasharray="3 4">
+              <path d="M59 128V88H216.5V58" stroke="#818cf8" stroke-opacity=".6"/>
+              <path d="M508 128V100H144V134" stroke="#818cf8" stroke-opacity=".6"/>
+              <path d="M380 160V208H126.5V246" stroke="#fbbf24" stroke-opacity=".55"/>
+              <path d="M531 62V88H315V197H351.5V244" stroke="#2dd4bf" stroke-opacity=".6"/>
+              <animate attributeName="stroke-dashoffset" from="14" to="0" dur="1.2s" repeatCount="indefinite"/>
+            </g>
+            <g transform="translate(306.5 256)">
+              <circle r="16" fill="url(#hp-gv)"><animate attributeName="r" values="12;20;12" dur="2.6s" repeatCount="indefinite"/></circle>
+              <circle r="5" fill="#c084fc" stroke="#eef1f8" stroke-width="1.2"/>
+              <text class="id" y="-11" text-anchor="middle" fill="#e9d5ff">UV-1</text>
+            </g>
+            <g>
+              <circle r="13" fill="url(#hp-gi)"/><circle r="9" fill="none" stroke="#818cf8" stroke-opacity=".3"/><circle r="5" fill="#818cf8" stroke="#eef1f8" stroke-width="1.2"/>
+              <text class="id" y="-11" text-anchor="middle" fill="#c7d2fe">MED-1</text>
+              <animateMotion dur="10s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1;0;0" keyTimes="0;.42;.5;.92;1" path="M59 128V88H216.5V58"/>
+            </g>
+            <g>
+              <circle r="13" fill="url(#hp-gi)"/><circle r="9" fill="none" stroke="#818cf8" stroke-opacity=".3"/><circle r="5" fill="#818cf8" stroke="#eef1f8" stroke-width="1.2"/>
+              <text class="id" y="-11" text-anchor="middle" fill="#c7d2fe">MED-2</text>
+              <animateMotion dur="16s" begin="-4s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1;0;0" keyTimes="0;.42;.5;.92;1" path="M508 128V100H144V134"/>
+            </g>
+            <g>
+              <circle r="13" fill="url(#hp-ga)"/><circle r="9" fill="none" stroke="#fbbf24" stroke-opacity=".3"/><circle r="5" fill="#fbbf24" stroke="#eef1f8" stroke-width="1.2"/>
+              <text class="id" y="-11" text-anchor="middle" fill="#fde68a">SUP-1</text>
+              <animateMotion dur="14s" begin="-7s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1;0;0" keyTimes="0;.42;.5;.92;1" path="M380 160V208H126.5V246"/>
+            </g>
+            <g>
+              <circle r="13" fill="url(#hp-gt)"/><circle r="9" fill="none" stroke="#2dd4bf" stroke-opacity=".3"/><circle r="5" fill="#2dd4bf" stroke="#eef1f8" stroke-width="1.2"/>
+              <text class="id" y="-11" text-anchor="middle" fill="#99f6e4">HUM-1</text>
+              <animateMotion dur="16s" begin="-2s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1;0;0" keyTimes="0;.42;.5;.92;1" path="M531 62V88H315V197H351.5V244"/>
+            </g>
+          </svg>
+          <span class="badge">SIMULATION</span>
+          <span class="play">Open &rarr;</span>
+          <span class="place" style="--c:var(--host)"><i></i>Demo Hospital, Level 2</span>
+        </a>
+        <div class="body">
+          <span class="eyebrow">Hospital · 5 robots · 4 scenarios</span>
+          <h3 id="sim-hospital-title">Hospital delivery and disinfection fleet</h3>
+          <p class="desc">Five robots carry medication, STAT lab samples and linen and disinfect rooms with UV&#8209;C across two wards, an ICU and the ER, riding the elevator and yielding to people.</p>
+          <ul class="bots" aria-label="Robots in the hospital simulation">
+            <li style="--c:#818cf8"><i></i>MED-1</li><li style="--c:#818cf8"><i></i>MED-2</li><li style="--c:#fbbf24"><i></i>SUP-1</li><li style="--c:#c084fc"><i></i>UV-1</li><li style="--c:#2dd4bf"><i></i>HUM-1</li>
+          </ul>
+          <div class="try" style="--c:var(--host)"><span class="k">Try</span><code>Deliver insulin to room 204</code><span class="caret" aria-hidden="true"></span></div>
+          <p class="scen-l">Jump to a scenario</p>
+          <ul class="scen" style="--c:var(--host)">
+            <li><a href="/demos/hospital/?scenario=med-pass"><span class="t">08:00</span>Medication pass</a></li>
+            <li><a href="/demos/hospital/?scenario=stat-lab"><span class="t">10:40</span>STAT lab sample</a></li>
+            <li><a href="/demos/hospital/?scenario=room-turnover"><span class="t">13:00</span>Room turnover</a></li>
+            <li><a href="/demos/hospital/?scenario=night-shift"><span class="t">23:30</span>Night shift</a></li>
+          </ul>
+          <div class="go">
+            <a class="btn primary" href="/demos/hospital/?scenario=med-pass" aria-label="Open the simulation: hospital">Open the simulation &rarr;</a>
+            <small>No install, runs in your browser</small>
+          </div>
+        </div>
+      </article>
+
+      <!-- Senior living card -->
+      <article class="sim care" aria-labelledby="sim-senior-title">
+        <a class="media" href="/demos/senior-living/?scenario=morning-routine" tabindex="-1" aria-hidden="true">
+          <svg class="plan" viewBox="0 0 600 315" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+            <defs>
+              <pattern id="sp-grid" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" fill="none" stroke="#fff" stroke-opacity=".035"/></pattern>
+              <radialGradient id="sp-gt"><stop offset="0" stop-color="#2dd4bf" stop-opacity=".6"/><stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/></radialGradient>
+              <radialGradient id="sp-ga"><stop offset="0" stop-color="#fbbf24" stop-opacity=".5"/><stop offset="1" stop-color="#fbbf24" stop-opacity="0"/></radialGradient>
+              <radialGradient id="sp-gi"><stop offset="0" stop-color="#818cf8" stop-opacity=".6"/><stop offset="1" stop-color="#818cf8" stop-opacity="0"/></radialGradient>
+              <radialGradient id="sp-ar"><stop offset="0" stop-color="#2dd4bf" stop-opacity=".5"/><stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/></radialGradient>
+            </defs>
+            <rect width="600" height="315" fill="#080b16"/>
+            <path d="M14 80H226V108H14ZM190 108H226V176H190ZM14 176H586V204H14Z" fill="#0d1124"/>
+            <rect width="600" height="315" fill="url(#sp-grid)"/>
+            <g stroke="#2a3350" stroke-width="1.5">
+              <g fill="#2dd4bf" fill-opacity=".06">
+                <rect x="14" y="14" width="53" height="66"/><rect x="67" y="14" width="53" height="66"/><rect x="120" y="14" width="53" height="66"/><rect x="173" y="14" width="53" height="66"/>
+                <rect x="14" y="108" width="59" height="68"/><rect x="73" y="108" width="59" height="68"/><rect x="132" y="108" width="58" height="68"/>
+                <rect x="226" y="14" width="198" height="162" fill-opacity=".045"/><rect x="262" y="204" width="100" height="97" fill-opacity=".1"/>
+              </g>
+              <g fill="#818cf8" fill-opacity=".06"><rect x="424" y="14" width="162" height="86"/><rect x="424" y="100" width="162" height="76"/><rect x="362" y="204" width="80" height="97"/></g>
+              <rect x="14" y="204" width="248" height="97" fill="#4ade80" fill-opacity=".07"/>
+              <rect x="442" y="204" width="144" height="97" fill="#94a3b8" fill-opacity=".05"/>
+            </g>
+            <rect x="14" y="14" width="572" height="287" fill="none" stroke="#2f3a5c" stroke-width="2"/>
+            <path fill="none" stroke="#0d1124" stroke-width="3.2" d="M34 80h13M87 80h13M140 80h13M193 80h13M36 108h14M95 108h14M154 108h14M226 86v16M240 176h16M392 176h16M424 40v16M500 176h16M112 204h28M305 204h14M395 204h14M470 204h60"/>
+            <path d="M126 206C126 240 64 238 40 292M126 206C152 252 214 240 246 292" fill="none" stroke="#d6e4d0" stroke-opacity=".1" stroke-width="9" stroke-linecap="round"/>
+            <g fill="#173226" stroke="#2f5a44"><circle cx="58" cy="232" r="10"/><circle cx="205" cy="232" r="12"/><circle cx="140" cy="284" r="9"/></g>
+            <g fill="#1a2140">
+              <rect x="22" y="22" width="14" height="26" rx="3"/><rect x="75" y="22" width="14" height="26" rx="3"/><rect x="128" y="22" width="14" height="26" rx="3"/><rect x="181" y="22" width="14" height="26" rx="3"/>
+              <rect x="52" y="26" width="9" height="9" rx="3"/><rect x="105" y="26" width="9" height="9" rx="3"/><rect x="158" y="26" width="9" height="9" rx="3"/><rect x="211" y="26" width="9" height="9" rx="3"/>
+              <rect x="22" y="142" width="14" height="26" rx="3"/><rect x="81" y="142" width="14" height="26" rx="3"/><rect x="140" y="142" width="14" height="26" rx="3"/>
+              <circle cx="270" cy="48" r="10"/><circle cx="325" cy="48" r="10"/><circle cx="380" cy="48" r="10"/><circle cx="270" cy="112" r="10"/><circle cx="325" cy="112" r="10"/><circle cx="380" cy="112" r="10"/>
+              <rect x="398" y="18" width="22" height="11" rx="2"/>
+              <rect x="440" y="30" width="58" height="9" rx="3"/><rect x="512" y="30" width="58" height="9" rx="3"/><rect x="440" y="64" width="58" height="9" rx="3"/><rect x="512" y="64" width="58" height="9" rx="3"/>
+              <rect x="436" y="140" width="40" height="13" rx="6"/><rect x="484" y="140" width="40" height="13" rx="6"/>
+              <rect x="372" y="270" width="30" height="12" rx="4"/><rect x="452" y="236" width="56" height="10" rx="4"/>
+              <rect x="84" y="226" width="22" height="6" rx="2"/><rect x="176" y="268" width="22" height="6" rx="2"/>
+            </g>
+            <rect x="540" y="108" width="36" height="5" rx="2" fill="#2a3350"/>
+            <text x="384" y="30" font-size="11" fill="#5eead4" fill-opacity=".8">&#9834;</text>
+            <ellipse cx="312" cy="266" rx="46" ry="28" fill="url(#sp-ar)"><animate attributeName="opacity" values=".55;1;.55" dur="3s" repeatCount="indefinite"/></ellipse>
+            <rect x="276" y="284" width="72" height="6" rx="3" fill="#2dd4bf" fill-opacity=".6"/>
+            <g fill="none" stroke="#5eead4" stroke-opacity=".85" stroke-width="1.2"><circle cx="312" cy="259" r="4.5"/><path d="M303 275c2-7 16-7 18 0"/></g>
+            <path d="M586 236V268" stroke="#fbbf24" stroke-width="3"/>
+            <rect x="567" y="250" width="10" height="8" rx="1.5" fill="#fbbf24"/><path d="M569 250v-3a3 3 0 0 1 6 0v3" fill="none" stroke="#fbbf24" stroke-width="1.4"/>
+            <g class="lb"><text x="262" y="168">COMMUNITY HALL</text><text x="432" y="92">DINING</text><text x="432" y="120">LOUNGE</text><text x="20" y="218">GARDEN</text><text x="268" y="216">FAMILY</text><text x="368" y="216">WELLNESS</text><text x="450" y="292">RECEPTION</text><text x="548" y="278">EXIT</text></g>
+            <g class="nm"><text x="58" y="74">1</text><text x="111" y="74">2</text><text x="164" y="74">3</text><text x="217" y="74">4</text><text x="62" y="170">5</text><text x="121" y="170">6</text><text x="180" y="170">7</text></g>
+            <g fill="#f5c38b"><circle cx="29" cy="31" r="3.2"/><circle cx="135" cy="31" r="3.2"/><circle cx="29" cy="155" r="3.2"/><circle cx="147" cy="155" r="3.2"/><circle cx="270" cy="33" r="3.2"/><circle cx="325" cy="64" r="3.2"/><circle cx="380" cy="33" r="3.2"/><circle cx="270" cy="128" r="3.2"/><circle cx="380" cy="128" r="3.2"/><circle cx="456" cy="50" r="3.2"/><circle cx="540" cy="50" r="3.2"/><circle cx="456" cy="146" r="3.2"/><circle cx="290" cy="244" r="3.2"/><circle cx="100" cy="252" r="4"/></g>
+            <circle cx="325" cy="129" r="4.4" fill="#f5c38b" stroke="#c9a273" stroke-width="1.4"/>
+            <path d="M94 260h12v4" fill="none" stroke="#97a1b8" stroke-width="1.1"/>
+            <g fill="#eef1f8" stroke="#2dd4bf" stroke-width="1.3"><circle cx="300" cy="160" r="3.4"/><circle cx="400" cy="248" r="3.4"/><circle cx="480" cy="258" r="3.4"/><circle cx="360" cy="190" r="3.4"/></g>
+            <circle cx="540" cy="228" r="3.2" fill="#aab3c8"/>
+            <g fill="none" stroke-width="1.3" stroke-dasharray="3 4">
+              <path d="M102.5 140V100H208V190H312V236" stroke="#2dd4bf" stroke-opacity=".6"/>
+              <path d="M248 80H402V148H248Z" stroke="#2dd4bf" stroke-opacity=".45"/>
+              <path d="M508 164V190H400V164" stroke="#fbbf24" stroke-opacity=".55"/>
+              <path d="M24 87H196" stroke="#818cf8" stroke-opacity=".55"/>
+              <animate attributeName="stroke-dashoffset" from="14" to="0" dur="1.2s" repeatCount="indefinite"/>
+            </g>
+            <g>
+              <circle r="13" fill="url(#sp-gt)"/><circle r="9" fill="none" stroke="#2dd4bf" stroke-opacity=".3"/><circle r="5" fill="#2dd4bf" stroke="#eef1f8" stroke-width="1.2"/>
+              <text class="id" y="-11" text-anchor="middle" fill="#99f6e4">CARE-1</text>
+              <animateMotion dur="16s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1;0;0" keyTimes="0;.42;.5;.92;1" path="M102.5 140V100H208V190H312V236"/>
+            </g>
+            <g>
+              <circle r="13" fill="url(#sp-gt)"/><circle r="9" fill="none" stroke="#2dd4bf" stroke-opacity=".3"/><circle r="5" fill="#2dd4bf" stroke="#eef1f8" stroke-width="1.2"/>
+              <text class="id" y="-11" text-anchor="middle" fill="#99f6e4">CARE-2</text>
+              <animateMotion dur="14s" begin="-5s" repeatCount="indefinite" calcMode="linear" path="M248 80H402V148H248Z"/>
+            </g>
+            <g>
+              <circle r="13" fill="url(#sp-ga)"/><circle r="9" fill="none" stroke="#fbbf24" stroke-opacity=".3"/><circle r="5" fill="#fbbf24" stroke="#eef1f8" stroke-width="1.2"/>
+              <text class="id" y="-11" text-anchor="middle" fill="#fde68a">SERVE-1</text>
+              <animateMotion dur="10s" begin="-3s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1;0;0" keyTimes="0;.42;.5;.92;1" path="M508 164V190H400V164"/>
+            </g>
+            <g>
+              <circle r="13" fill="url(#sp-gi)"/><circle r="9" fill="none" stroke="#818cf8" stroke-opacity=".3"/><circle r="5" fill="#818cf8" stroke="#eef1f8" stroke-width="1.2"/>
+              <text class="id" y="-11" text-anchor="middle" fill="#c7d2fe">ROUND-1</text>
+              <animateMotion dur="11s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;0" keyTimes="0;.5;1" path="M24 87H196"/>
+            </g>
+          </svg>
+          <span class="badge">SIMULATION</span>
+          <span class="play">Open &rarr;</span>
+          <span class="place" style="--c:var(--care)"><i></i>Demo Senior Living &amp; Community Centre</span>
+        </a>
+        <div class="body">
+          <span class="eyebrow">Senior living · 4 robots · 4 scenarios</span>
+          <h3 id="sim-senior-title">Senior living companions and care rounds</h3>
+          <p class="desc">Four robots run check&#8209;ins, meals and hydration rounds, respond to a fall by calling staff, and host an AR family visit, while people do the hands&#8209;on care.</p>
+          <ul class="bots" aria-label="Robots in the senior living simulation">
+            <li style="--c:#2dd4bf"><i></i>CARE-1</li><li style="--c:#2dd4bf"><i></i>CARE-2</li><li style="--c:#fbbf24"><i></i>SERVE-1</li><li style="--c:#818cf8"><i></i>ROUND-1</li>
+          </ul>
+          <div class="try" style="--c:var(--care)"><span class="k">Try</span><code>Bring water to Rosa A.</code><span class="caret" aria-hidden="true"></span></div>
+          <p class="scen-l">Jump to a scenario</p>
+          <ul class="scen" style="--c:var(--care)">
+            <li><a href="/demos/senior-living/?scenario=morning-routine"><span class="t">07:30</span>Morning routine</a></li>
+            <li><a href="/demos/senior-living/?scenario=fall-response"><span class="t">10:05</span>Fall response</a></li>
+            <li><a href="/demos/senior-living/?scenario=ar-family-visit"><span class="t">14:30</span>Family visit in AR</a></li>
+            <li><a href="/demos/senior-living/?scenario=evening-night"><span class="t">20:00</span>Evening and night</a></li>
+          </ul>
+          <div class="go">
+            <a class="btn primary" href="/demos/senior-living/?scenario=morning-routine" aria-label="Open the simulation: senior living">Open the simulation &rarr;</a>
+            <small>No install, runs in your browser</small>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <p class="honest"><span aria-hidden="true">ⓘ</span><span><b>Simulation:</b> synthetic floor plans, people and events. Numbers in the demos are produced by the simulation, not measured in a deployment. <a href="/demos/#honest">What is simulated, what is real</a></span></p>
+  </div></section>
+
   <!-- MARKETS -->
   <section><div class="wrap">
     <span class="eyebrow" style="color:var(--muted)">Who we serve</span>
     <h2>One platform, the places that run on care.</h2>
     <div class="markets">
-      <div class="mk"><div class="ic" aria-hidden="true">🏡</div><h3>Senior living</h3><p>Humanoid robots with AR + tactile feedback for family connection and companionship — designed around residents and the caregivers who support them.</p></div>
-      <div class="mk"><div class="ic" aria-hidden="true">🏨</div><h3>Hotels &amp; resorts</h3><p>Autonomous room&#8209;service and food delivery plus housekeeping support — better guest experience, less running around.</p></div>
+      <div class="mk"><div class="ic" aria-hidden="true">🏡</div><h3>Senior living</h3><p>Humanoid robots with AR + tactile feedback for family connection and companionship, designed around residents and the caregivers who support them.</p></div>
+      <div class="mk"><div class="ic" aria-hidden="true">🏨</div><h3>Hotels &amp; resorts</h3><p>Autonomous room&#8209;service and food delivery plus housekeeping support: better guest experience, less running around.</p></div>
       <div class="mk"><div class="ic" aria-hidden="true">🏥</div><h3>Hospitals &amp; clinics</h3><p>Reliable medicine and supply delivery between wards, so clinical staff stay with patients, not in the hallway.</p></div>
     </div>
   </div></section>
@@ -196,15 +495,15 @@
   <!-- VISION -->
   <section id="vision" class="vision"><div class="wrap">
     <span class="eyebrow" style="color:var(--muted)">Why now</span>
-    <p>Aging populations and staffing shortages are colliding with care that's harder to deliver. <span class="em">We build robots safe around people, and AR that treats every resident with dignity</span> — so the humans get their time back.</p>
+    <p>Aging populations and staffing shortages are colliding with care that's harder to deliver. <span class="em">We build robots safe around people, and AR that treats every resident with dignity</span>, so the humans get their time back.</p>
   </div></section>
 
   <!-- CTA -->
   <section><div class="wrap">
     <div class="band">
       <span class="eyebrow" style="color:var(--muted)">Get in touch</span>
-      <h2>Pilots, partnerships, and roles — let's talk.</h2>
-      <p class="lede" style="margin:16px auto 0">Running a senior community, hotel, or hospital — or want to build this with us? We'd love to hear from you.</p>
+      <h2>Pilots, partnerships, and roles: let's talk.</h2>
+      <p class="lede" style="margin:16px auto 0">Running a senior community, hotel, or hospital? Want to build this with us? We'd love to hear from you.</p>
       <div class="cta">
         <a class="btn primary" href="mailto:hello@agentic-robots.ai">hello@agentic-robots.ai</a>
       </div>
@@ -214,7 +513,36 @@
 
 <footer><div class="wrap"><div class="frow">
   <div class="logo"><span class="dot" aria-hidden="true"></span> Agentic&nbsp;Robots</div>
-  <div>&copy; 2026 Agentic Robots · <a href="mailto:hello@agentic-robots.ai">hello@agentic-robots.ai</a></div>
+  <div>&copy; 2026 Agentic Robots · <a href="/demos/">Demos</a> · <a href="mailto:hello@agentic-robots.ai">hello@agentic-robots.ai</a></div>
 </div></div></footer>
+<script>
+  /* Floor-plan illustrations: pause the SVG animations for reduced motion and while off screen. */
+  (function () {
+    "use strict";
+    var svgs = Array.prototype.slice.call(document.querySelectorAll("svg.plan"));
+    if (!svgs.length || typeof svgs[0].pauseAnimations !== "function") return;
+    var mq = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+    var visible = new Map();
+    function apply() {
+      svgs.forEach(function (s) {
+        if (mq && mq.matches) { s.pauseAnimations(); s.setCurrentTime(3); }
+        else if (visible.get(s) === false) { s.pauseAnimations(); }
+        else { s.unpauseAnimations(); }
+      });
+    }
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { visible.set(e.target, e.isIntersecting); });
+        apply();
+      });
+      svgs.forEach(function (s) { io.observe(s); });
+    }
+    if (mq) {
+      if (mq.addEventListener) mq.addEventListener("change", apply);
+      else if (mq.addListener) mq.addListener(apply);
+    }
+    apply();
+  })();
+</script>
 </body>
 </html>

@@ -10,6 +10,21 @@ Live site: https://agentic-robots.ai (powered by this repo via GitHub Pages)
 - `landing/` — source of the homepage
 - `README.md`, scripts, etc.
 
+## Demos
+Interactive robot-fleet simulations. Each page is one self-contained HTML file (inline CSS and JS, no network requests). Floor plans, people, events and numbers are synthetic and produced by the simulation.
+- `demos/index.html`: gallery, https://agentic-robots.ai/demos/
+- `demos/hospital/index.html`: "Demo Hospital, Level 2", scenarios `med-pass` (default), `stat-lab`, `room-turnover`, `night-shift`, for example https://agentic-robots.ai/demos/hospital/?scenario=stat-lab
+- `demos/senior-living/index.html`: "Demo Senior Living & Community Centre", scenarios `morning-routine` (default), `fall-response`, `ar-family-visit`, `evening-night`, for example https://agentic-robots.ai/demos/senior-living/?scenario=fall-response
+- `demos/hospital/preview.png`, `demos/senior-living/preview.png`: 1200x630 previews used by the gallery (it shows a drawn floor-plan fallback if one is missing)
+- Query parameters on the sims: `scenario`, `seed` (default 7), `autoplay` (0 or 1, default 1), for example `?scenario=night-shift&seed=7&autoplay=0`
+- The homepage section "Live simulations" (`index.html#live`) links into both sims.
+
+Verify a page in headless Chrome (fails on page or console errors, requests leaving 127.0.0.1, or horizontal scroll; writes screenshots and `report.json`):
+```bash
+/home/kulbir/agentic-robots-site-demos-20261214/.venv-verify/bin/python /home/kulbir/agentic-robots-site-demos-20261214/tools/verify_demo_page_headless_chrome_20261214.py --root /home/kulbir/agentic-robots-site-demos-20261214/agentic-robots --path /demos/hospital/ --out /home/kulbir/agentic-robots-site-demos-20261214/verify-out-20261214/hospital --checkpoints 0,120,900,3600,10800 --scenario all --commands '["Deliver insulin to room 204","Disinfect room 207"]'
+/home/kulbir/agentic-robots-site-demos-20261214/.venv-verify/bin/python /home/kulbir/agentic-robots-site-demos-20261214/tools/verify_demo_page_headless_chrome_20261214.py --root /home/kulbir/agentic-robots-site-demos-20261214/agentic-robots --path /demos/ --out /home/kulbir/agentic-robots-site-demos-20261214/verify-out-20261214/gallery-build --fullpage
+```
+
 ## Deploy / update the site
 The site is static HTML served by GitHub Pages from the root of `main`.
 
