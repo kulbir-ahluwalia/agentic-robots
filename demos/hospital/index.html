@@ -1824,6 +1824,12 @@ function parseCommand(text) {
     const src = (lin && q <= 4) ? "Clean Utility" : "Central Supply";
     const T = tSupply(item, q, src, d, prio, lin ? "linen" : d === "Clean Utility" ? "restock" : "supply", "user"); return mk(T, P("deliver", item, q, src, d));
   }
+  const sEm = s.replace(/ emergency (room|department|dept) /g, " er ");
+  if (/ (fell|fall|fallen|falls|collapsed|collapse|code blue|cardiac|arrest|not breathing|unresponsive|seizure|seizing|choking|bleeding|fire|smoke|emergency|911) /.test(sEm)) { /* safety boundary: staff handle emergencies */
+    log("safety", "A typed request described a patient emergency" + (to ? " at " + to : "") + ". Robots do not respond to clinical emergencies; staff do. During a rapid response the robots clear the corridor.");
+    return cmdErr("Emergencies go to staff, not robots: use the nurse call or call a rapid response. Robots here deliver, fetch, escort and disinfect, and during a rapid response they clear the corridor (see the Night shift scenario).",
+      to && to.indexOf("Room ") === 0 ? ["Bring a blanket to " + to.toLowerCase()] : []);
+  }
   if (to && to.indexOf("Room ") === 0 && / (check|go|send|visit) /.test(s)) return cmdErr("Robots here deliver, fetch, escort and disinfect; nurses do bedside checks. Try one of these:", ["Bring a blanket to " + to.toLowerCase(), "Deliver insulin to " + to.toLowerCase()]);
   return cmdErr("I didn't catch that.");
 }

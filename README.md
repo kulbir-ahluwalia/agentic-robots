@@ -20,6 +20,8 @@ Interactive robot-fleet simulations. Each page is one self-contained HTML file (
   - `demos/hospital/videos/`: `med-pass.mp4` (1:12), `stat-lab.mp4` (1:05), `room-turnover.mp4` (1:14), `night-shift.mp4` (1:09)
   - `demos/senior-living/videos/`: `morning-routine.mp4` (1:06), `fall-response.mp4` (1:09), `ar-family-visit.mp4` (1:07), `evening-night.mp4` (1:13)
   - recorded with `tools/record_tour_videos_20261214.py` (frame-stepped, deterministic: same scenario and seed give the same frames)
+  - `<scenario>-thumb.jpg` (960x540) is the gallery tile image; the full poster is used by the video modal
+- Regenerate a preview with `python tools/capture_map_preview_1200x630_20261214.py --path /demos/hospital/ --scenario stat-lab --out demos/hospital/preview.png` (and `--path /demos/senior-living/ --scenario fall-response --out demos/senior-living/preview.png`): the map at the tour's key moment, without the caption card or buttons
 - Query parameters on the sims: `scenario`, `seed` (default 7), `autoplay` (0 or 1, default 1), for example `?scenario=night-shift&seed=7&autoplay=0`
 - The homepage section "Live simulations" (`index.html#live`) shows both previews, links into both sims and has a "Watch the 1-minute tour" button per card (STAT lab sample, Fall response) that opens the same video modal.
 
