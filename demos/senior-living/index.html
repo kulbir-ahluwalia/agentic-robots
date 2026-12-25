@@ -1785,6 +1785,10 @@ const STEP = {
     start(r, st, T) {
       const q = P(st.person); if (!q || !q.present || q.fallen) { st._fail = 1; return; }
       if (q.state === 'asleep' || (q.inBed && isQuiet())) { st._later = afterWakeT(q); return; }
+      // Scheduled activities and family visits can also start escort steps.
+      if (q.ov && q.ov.key === 'escort' && q.ov.tag !== T.id) {
+        st._fail = 1; st._why = 'another escort is in progress'; return;
+      }
       const dest = escortGoal(q, st.dest);
       if (!dest) { st._fail = 1; return; }
       st._dest = dest;
@@ -1796,9 +1800,12 @@ const STEP = {
       log('task', r.id + ' escorts ' + q.name + ' to ' + placeName(st.dest) + (q.mob === 'walker' ? ' at walker pace' : q.mob === 'wheelchair' ? ' at wheelchair pace' : '') + '.');
     },
     tick(r, st, T) {
-      if (st._fail) { st._why = 'resident not available'; return 'fail'; }
+      if (st._fail) { st._why = st._why || 'resident not available'; return 'fail'; }
       if (st._later) return 'later';
       const q = P(st.person); r.phase = 'Act'; r.state = 'escorting';
+      if (!q.present || !q.ov || q.ov.key !== 'escort' || q.ov.tag !== T.id) {
+        st._why = 'resident is no longer on this escort'; return 'fail';
+      }
       if (q.fallen) { st._why = q.name + ' needs help during the escort'; return 'fail'; }
       if (!r.escortArrived) {
         const d = hyp(q.x - r.x, q.y - r.y), rr = remLen(r), qr = remLen(q);
@@ -1807,7 +1814,7 @@ const STEP = {
       } else r.phase = 'Verify';
       const qDone = (!q.path || q.pi >= q.path.length) && hyp(q.x - st._dest.x, q.y - st._dest.y) < 0.35;
       if (qDone && (r.escortArrived || hyp(q.x - r.x, q.y - r.y) < 4.5)) return true;
-      if (S.t - st._t0 > 540) { T.note = 'resident continued independently'; return true; }
+      if (S.t - st._t0 > 540) { st._why = 'escort timed out before arrival was confirmed'; return 'fail'; }
       return false;
     },
     end(r, st, T) {
@@ -2669,6 +2676,10 @@ function parseCommand(raw) {
     if (dest === 'dock' || dest === 'servery' || dest === 'staff') return fail('Residents are escorted to resident and community areas only.', ['Escort ' + shortName(q) + ' to the lounge']);
     if (!q.present) return fail(q.name + ' is not in the building right now.');
     if (q.fallen) return fail(q.name + ' is being helped by staff right now. Robots never move a person who has fallen.');
+    if (clock == null && (q.ov?.key === 'escort' || S.tasks.some(task =>
+      task.person === q.id && task.intent === 'escort' && (task.status === 'queued' || task.status === 'active')))) {
+      return fail(q.name + ' already has an escort. Please wait for it to finish.');
+    }
     if (clock != null) { const nb = nextT(clock); return { ok: true, build: () => Object.assign(T_escort(q, dest, 'routine'), { notBefore: Math.max(S.t, nb - 300), deadline: nb + 900, pin }), note: 'Scheduled: the robot comes for ' + shortName(q) + ' a few minutes before ' + fmtClock(clock) + (q.state === 'asleep' || q.inBed ? '. If ' + shortName(q) + ' is still asleep then, it waits until after waking.' : '.') }; }
     if (q.inBed || q.state === 'asleep') { const nb = afterWakeT(q); return { ok: true, build: () => Object.assign(T_escort(q, dest, 'routine'), { notBefore: nb, deadline: nb + 1800 }), note: shortName(q) + (q.state === 'asleep' ? ' is asleep. The escort is scheduled for ' + fmtClock(S.start + nb) + ', after waking.' : ' is resting in bed. The escort is scheduled for ' + fmtClock(S.start + nb) + '.') }; }
     return { ok: true, build: () => Object.assign(T_escort(q, dest, pri), { pin }), note: q.mob === 'wheelchair' ? 'Wheelchair user: the robot walks alongside at wheelchair pace.' : q.mob === 'walker' ? 'Walker user: the robot paces to about 0.5 m/s.' : '' };
