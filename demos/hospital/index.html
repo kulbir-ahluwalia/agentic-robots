@@ -812,7 +812,7 @@ function decide(p) {
   if (R === "rph") { walk(p, freeSpot([C(21, 16), C(22, 16), C(17, 13), C(22, 13), C(19, 16)]), rf(60, 200)); return; }
   if (R === "labtech") { walk(p, freeSpot([C(30, 29), C(32, 30), C(29, 31), C(28, 27)]), rf(80, 260)); return; }
   if (R === "evs") {
-    if (p.script) { if (p.phase !== "clean207") p.until = sim.t + 5; return; }
+    if (p.cleanRoom) return;
     const u = rnd();
     if (u < 0.3) walk(p, freeSpot(SPOTS.evs), rf(90, 240), "base");
     else if (u < 0.55) walk(p, freeSpot(SPOTS.soilU), rf(40, 100), "soiled");
@@ -1364,7 +1364,7 @@ function execStep(r, T) {
       }
       r.state = "waiting for empty room"; r.loop = "perceive";
       if (sim.occ[rm.num]) { if (!S.warn) { S.warn = 1; log("alert", r.id + ": " + rm.name + " is occupied. UV-C waits for an empty room."); } if (sim.t - S.t0 > 1200) failTask(T, rm.name + " stayed occupied"); return; }
-      if (rs === "linen" || rs === "cleaning" || rs === "cleaning-wait" || rs === "discharge") { r.why = "Waiting: " + rm.name + " is still being cleared and cleaned."; return; }
+      if (rs !== "cleaned") { r.why = "Waiting: " + rm.name + " is still being cleared and cleaned."; return; }
       if (personInRoom(rm)) { r.why = "Waiting: someone is in " + rm.name + "."; return; }
       nextStep(r, T); return;
     }
@@ -1523,6 +1523,7 @@ function step() {
   for (const r of sim.robots) robotStep(r);
   for (const p of sim.people) personStep(p);
   if (sim.people.some((p) => p.gone)) { for (const p of sim.people) if (p.gone) takeSpot(p, -1); sim.people = sim.people.filter((p) => !p.gone); }
+  cleaningStep();
   rrUpdate();
   for (const r of sim.robots) {
     if (!r.visible || !r.moved) continue;
@@ -1558,6 +1559,36 @@ function routineTask() {
   const dirty = ROOMS.filter((r) => r.type === "patient" && !sim.occ[r.num] && sim.roomState[r.num] === "dirty");
   if (dirty.length && !sim.tasks.some((T) => T.kind === "uv" && (T.status === "queued" || T.status === "active"))) return tUV(dirty[0].name, "nurse");
   return tMed("insulin", 1, [room], "routine", "nurse");
+}
+// One EVS technician handles both routine discharges and scripted linen pickups.
+function cleaningStep() {
+  const p = sim.people.find(q => q.role === "evs");
+  if (!p) return;
+  if (!p.cleanRoom) {
+    const rm = ROOMS.find(r => r.type === "patient" && !sim.occ[r.num] &&
+      (sim.roomState[r.num] === "cleaning-wait" || (sim.roomState[r.num] === "dirty" && uvPlanned(r.num))) &&
+      !sim.robots.some(bot => bot.visible && roomAt[cellOf(bot)] === r.i));
+    if (!rm) return;
+    p.cleanRoom = rm;
+    sim.roomState[rm.num] = "cleaning";
+    walk(p, C(...rm.center), 150, "clean");
+    log("task", p.name + " is cleaning room " + rm.num + " (about 2:30).");
+    return;
+  }
+  const rm = p.cleanRoom;
+  if (p.path) return;
+  if (roomAt[cellOf(p)] !== rm.i) {
+    p.cleanEnd = 0;
+    walk(p, C(...rm.center), 150, "clean");
+    return;
+  }
+  if (!p.cleanEnd) p.cleanEnd = sim.t + 150;
+  if (sim.t < p.cleanEnd) return;
+  sim.roomState[rm.num] = "cleaned";
+  p.cleanRoom = null;
+  p.cleanEnd = 0;
+  walk(p, freeSpot(SPOTS.soilU), 60, "soiled");
+  log("task", p.name + " finished cleaning room " + rm.num + ". UV-1 can start.");
 }
 function bedEvents() {
   const pats = ROOMS.filter((r) => r.type === "patient");
@@ -1611,18 +1642,7 @@ const SC = {
       [230, () => tSpecimen("urine sample", "Room 210", false, "routine", "nurse")],
     ],
     tick() {
-      const p = sim.people.find((q) => q.name === "EVS-1"); if (!p) return;
       const rs = sim.roomState[207], rm = RK.r207;
-      if (rs === "cleaning-wait" && !sim.robots.some((r) => r.visible && roomAt[cellOf(r)] === rm.i) && p.phase !== "clean207") {
-        p.script = true; walk(p, C(41, 4), 150, "clean207"); sim.roomState[207] = "cleaning"; log("task", "EVS-1 is cleaning room 207 (about 2:30).");
-      }
-      if (p.phase === "clean207" && !p.path && rs === "cleaning") {
-        if (roomAt[cellOf(p)] !== rm.i) { walk(p, C(41, 4), 150, "clean207"); p.cleanEnd = 0; }
-        else if (!p.cleanEnd) p.cleanEnd = sim.t + 150;
-      }
-      if (p.phase === "clean207" && !p.path && p.cleanEnd && sim.t >= p.cleanEnd && rs === "cleaning") {
-        p.cleanEnd = 0; sim.roomState[207] = "cleaned"; p.script = false; p.phase = "base"; walk(p, freeSpot(SPOTS.soilU), 60, "soiled"); log("task", "EVS-1 finished cleaning room 207. UV-1 can start.");
-      }
       if (rs === "uv" && !sim.intruded) {
         const u = sim.tasks.find((T) => T.kind === "uv" && T.to === "Room 207" && T.status === "active");
         const S = u && u.rt[u.si];

@@ -1576,7 +1576,7 @@ function escortGoal(q, dest) {
   if (dest === 'dining') return seatGoal(q.dineSeat, 'seated');
   if (dest === 'family') { const c = IDX(22, 20); if (S.seatOwner[c] >= 0 && S.seatOwner[c] !== q.idx) { const o = S.people[S.seatOwner[c]]; if (o) releaseSeat(o); } return seatGoal(c, 'seated', true); }
   if (dest === q.room) return chairGoal(q);
-  if (/^r\d+$/.test(dest)) return areaGoal(q, 'lounge', { noStroll: true });
+  if (/^r\d+$/.test(dest)) return null;
   return areaGoal(q, dest, { noStroll: true });
 }
 function remLen(a) { if (!a.path) return 0; let L = 0, px = a.x, py = a.y; for (let i = a.pi; i < a.path.length; i++) { L += hyp(a.path[i].x - px, a.path[i].y - py); px = a.path[i].x; py = a.path[i].y; } return L; }
@@ -1727,7 +1727,18 @@ const STEP = {
         if (ack.length) log('handoff', ack.join('; ') + '.');
       } else if (st.who === 'reported') {
         const n = nearestStaff('nurse', q.x, q.y), a = nearestStaff('aide', q.x, q.y);
-        [n, a].forEach(s => { if (s) { if (s.job && !(s.job.prio > 1)) s.job = null; giveJob(s, { person: q, prio: 3, label: 'reported fall', delay: s.role2 === 'nurse' ? 18 : 10, dur: 60 }); } });
+        // Staff can finish their visit before the companion reaches the resident.
+        T.reportedStaffAt = null;
+        const onArrive = responder => {
+          if (T.reportedStaffAt != null || T.status !== 'active') return;
+          T.reportedStaffAt = S.t;
+          log('handoff', responder.name + ' attended the reported fall for ' + q.name + '.');
+        };
+        for (const responder of [n, a]) {
+          if (!responder) continue;
+          if (responder.job && !(responder.job.prio > 1)) responder.job = null;
+          giveJob(responder, { person: q, prio: 3, label: 'reported fall', delay: responder.role2 === 'nurse' ? 18 : 10, dur: 60, onArrive });
+        }
         log('alert', 'Reported fall. Alert to ' + ([n, a].filter(Boolean).map(s => s.name).join(' and ') || 'staff on call') + ': ' + q.name + ' may be down at ' + st.where + ' (grid ' + Math.floor(q.x) + ', ' + Math.floor(q.y) + '). ' + r.id + ' is on the way.', true);
         today(q, 'alert', 'Reported fall: nurse and aide alerted');
       } else if (st.who === 'wander') {
@@ -1774,7 +1785,9 @@ const STEP = {
     start(r, st, T) {
       const q = P(st.person); if (!q || !q.present || q.fallen) { st._fail = 1; return; }
       if (q.state === 'asleep' || (q.inBed && isQuiet())) { st._later = afterWakeT(q); return; }
-      const dest = escortGoal(q, st.dest); st._dest = dest;
+      const dest = escortGoal(q, st.dest);
+      if (!dest) { st._fail = 1; return; }
+      st._dest = dest;
       q.ov = { key: 'escort', tag: T.id, goal: dest, robot: r.id }; setGoal(q, 'ov:escort:' + T.id, dest);
       r.escortee = q; r.escortArrived = false;
       const drop = findSpot(dest.x, dest.y, R_ROBOT + q.r + GAP_HARD + 0.45, 4.2, r, { room: RK[st.dest] ? st.dest : null }) || findSpot(dest.x, dest.y, 1.3, 6, r, {});
@@ -1863,9 +1876,26 @@ const STEP = {
     },
     tick(r, st, T) {
       const q = P(st.person); r.h = Math.atan2(q.y - r.y, q.x - r.x);
+      const reported = T.reportedStaffAt !== undefined;
+      if (st._staffAt == null && T.reportedStaffAt != null) {
+        st._staffAt = S.t; // Start the companion's observation period on confirmation.
+        log('handoff', r.id + ' confirmed staff attendance for ' + q.name + '.');
+      }
       r.phase = st._staffAt ? 'Verify' : 'Perceive'; r.state = st._staffAt ? 'assisting' : 'waiting for staff'; r.fx = 'alert';
-      if (S.t >= st._next) { st._next = S.t + 22; const line = st._said ? CALM_LINES[st._said % CALM_LINES.length] : 'I am here, ' + callName(q) + '. A nurse is on the way. Please stay still.'; say(r, line); if (!st._said) log('safety', r.id + ' to ' + q.name + ': "' + line + '"'); st._said = (st._said || 0) + 1; }
-      if (!st._staffAt) {
+      if (S.t >= st._next) {
+        st._next = S.t + 22;
+        let line = 'I am here, ' + callName(q) + '. A nurse is on the way. Please stay still.';
+        if (st._staffAt) line = 'I am here with you, ' + callName(q) + '.';
+        else if (st._said) line = CALM_LINES[st._said % CALM_LINES.length];
+        say(r, line);
+        if (!st._said) log('safety', r.id + ' to ' + q.name + ': "' + line + '"');
+        st._said = (st._said || 0) + 1;
+      }
+      if (reported && !st._staffAt && S.t - st._t0 > 300) {
+        st._why = 'staff attendance could not be confirmed';
+        return 'fail';
+      }
+      if (!reported && !st._staffAt) {
         const s = staffNear(q, 1.9);
         if (s) {
           st._staffAt = S.t; const inc = q.incident;
@@ -2633,6 +2663,9 @@ function parseCommand(raw) {
     let dest = place;
     if (!dest && /\b(her|his|their) room\b|\bto bed\b|\bback to (her|his) room\b/.test(t)) dest = q.room;
     if (!dest) return fail('Where should I walk ' + q.name + ' to?', ['Escort ' + shortName(q) + ' to dining', 'Escort ' + shortName(q) + ' to the garden']);
+    if (/^r\d+$/.test(dest) && dest !== q.room) {
+      return fail('Room escorts are limited to the resident’s own room.', ['Escort ' + shortName(q) + ' to the lounge', 'Escort ' + shortName(q) + ' to dining']);
+    }
     if (dest === 'dock' || dest === 'servery' || dest === 'staff') return fail('Residents are escorted to resident and community areas only.', ['Escort ' + shortName(q) + ' to the lounge']);
     if (!q.present) return fail(q.name + ' is not in the building right now.');
     if (q.fallen) return fail(q.name + ' is being helped by staff right now. Robots never move a person who has fallen.');

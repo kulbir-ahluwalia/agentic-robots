@@ -78,3 +78,24 @@ test("a recall lets a collected kitchen order finish", () => {
   advance(600);
   assert.equal(task.status, "done");
 });
+
+test("a dirty room is cleaned by staff before the UV-C cycle", () => {
+  const { sim, advance } = scenario("med-pass");
+  const states = [];
+  for (let i = 0; i < 4 * 1200; i++) {
+    const state = sim.roomState[212];
+    if (state !== states.at(-1)) states.push(state);
+    if (state === "ready") break;
+    advance(0.25);
+  }
+  assert.deepEqual(states, ["dirty", "cleaning", "cleaned", "uv", "ready"]);
+});
+
+test("scripted turnover still waits for linen and pauses UV-C at the door", () => {
+  const { sim, advance } = scenario("room-turnover");
+  advance(20);
+  assert.equal(sim.roomState[207], "linen");
+  advance(880);
+  assert.equal(sim.roomState[207], "ready");
+  assert.ok(sim.uvPauses > 0);
+});
