@@ -1168,7 +1168,10 @@ function auction() {
     const r = best.r;
     T.why = "Chosen by auction: " + Math.round(best.cost) + " s" + (second ? " vs " + Math.round(second.cost) + " s for " + second.r.id : ", only capable robot") + ".";
     if (best.pre) {
-      const old = r.task; resetTask(old); r.task = null;
+      const old = r.task;
+      releaseNurse(old);
+      if (old.kind === "escort") releaseVisitor(old);
+      resetTask(old); r.task = null;
       log("task", "Bids: " + parts.join(", ") + ". Assigned " + r.id + ".");
       log("alert", r.id + " pre-empts " + old.id + " (routine, payload not loaded yet) for " + T.priority + " " + T.id + ". " + old.id + " returns to the queue.", true);
       startTask(r, T); sim.needAuction = true; say(r, (T.item.indexOf(T.priority) === 0 ? T.item : T.priority + " " + T.item) + " first. " + old.id + " goes back to the queue.", "alert");
@@ -1236,15 +1239,16 @@ function finishTask(r, T) {
 }
 function nextStep(r, T) { T.si++; r.path = null; r.goalC = -1; r.replanned = false; r.blockedT = 0; r.loop = "verify"; r.loopUntil = sim.t + 0.75; if (T.si >= T.steps.length) finishTask(r, T); }
 function custody(r, text) { sim.custody++; log("handoff", "Chain of custody #" + sim.custody + " (" + r.id + "): " + text); }
-function nurseSaving(T) {
+function nurseSaving(T, destination) {
   const far = T.kind === "specimen" ? (T.to === "Level 1 Core Lab" ? "Elevator Lobby" : "Lab") : T.from === "Level 1 Kitchen" ? "Elevator Lobby" : T.from;
-  const near = T.kind === "specimen" ? T.from : T.to;
+  const near = T.kind === "specimen" ? T.from : destination;
   const st = STATION_OF[unitOf(near)] || near; const a = PL[st], b = PL[far]; if (!a || !b) return 0;
   let d = pathDist(a.x, a.y, b.x, b.y); if (far === "Elevator Lobby") d += 40;
   return (2 * d) / 1.2;
 }
 function completeDrop(T, st) {
-  sim.deliveries.push({ task: T.id, kind: T.kind, to: st.p || T.to, createdAt: T.createdAt, doneAt: sim.t, deadline: T.deadline, nurseS: nurseSaving(T) });
+  const to = st.p || T.to;
+  sim.deliveries.push({ task: T.id, kind: T.kind, to, createdAt: T.createdAt, doneAt: sim.t, deadline: T.deadline, nurseS: nurseSaving(T, to) });
   if (T.priority === "STAT") {
     const used = sim.t - T.createdAt, ok = sim.t <= T.deadline;
     sim.stat = { id: T.id, done: true, ok, used, budget: T.deadline - T.createdAt, at: sim.t };
@@ -1345,7 +1349,10 @@ function execStep(r, T) {
     case "l1": {
       r.state = "on Level 1"; r.loop = "act";
       if (!S.end) { S.end = sim.t + st.n; r.why = st.lab + " (Level 1 is off this map)."; }
-      if (sim.t >= S.end) nextStep(r, T);
+      if (sim.t >= S.end) {
+        if (T.kind === "food") T.loaded = true;
+        nextStep(r, T);
+      }
       return;
     }
     case "waitEmpty": {
@@ -1744,6 +1751,13 @@ function parseCommand(text) {
   const fromM = s.match(/ from (?:the )?(.+?)(?= to | into | for |$)/), toM = s.match(/.* (?:to|into|for|at|in) (?:the )?(.+?) $/);
   let from = fromM ? placeIn(fromM[1]) : null, to = toM ? placeIn(toM[1]) : null;
   if (!to) { const any = placeIn(s.replace(fromM ? fromM[0] : "", " ")); if (any) to = any; }
+  const sEm = s.replace(/ emergency (room|department|dept) /g, " er ");
+  if (/ (fell|fall|fallen|falls|collapsed|collapse|code blue|cardiac|arrest|not breathing|unresponsive|seizure|seizing|choking|bleeding|fire|smoke|emergency|911) /.test(sEm)) { /* safety boundary: staff handle emergencies */
+    const location = typeof to === "string" ? to : null;
+    log("safety", "A typed request described a patient emergency" + (location ? " at " + location : "") + ". Robots do not respond to clinical emergencies; staff do. During a rapid response the robots clear the corridor.");
+    return cmdErr("Emergencies go to staff, not robots: use the nurse call or call a rapid response. Robots here deliver, fetch, escort and disinfect, and during a rapid response they clear the corridor (see the Night shift scenario).",
+      location && location.indexOf("Room ") === 0 ? ["Bring a blanket to " + location.toLowerCase()] : []);
+  }
   if ((to && to.bad) || (from && from.bad)) return cmdErr("Demo Hospital, Level 2 has rooms 201 to 220. " + ((to && to.bad) || from.bad) + " is not on this floor.", ["Deliver insulin to room 204"]);
   let qty = null; const nm = s.match(/ (\d{1,3}) (?!$)/g);
   if (nm) for (const t of nm) { const v = +t.trim(); if (!(v >= 201 && v <= 220) && v > 0 && v < 1000) { qty = v; break; } }
@@ -1823,12 +1837,6 @@ function parseCommand(text) {
     const item = item0.replace("iv ", "IV ").replace(/^iv$/, "IV");
     const src = (lin && q <= 4) ? "Clean Utility" : "Central Supply";
     const T = tSupply(item, q, src, d, prio, lin ? "linen" : d === "Clean Utility" ? "restock" : "supply", "user"); return mk(T, P("deliver", item, q, src, d));
-  }
-  const sEm = s.replace(/ emergency (room|department|dept) /g, " er ");
-  if (/ (fell|fall|fallen|falls|collapsed|collapse|code blue|cardiac|arrest|not breathing|unresponsive|seizure|seizing|choking|bleeding|fire|smoke|emergency|911) /.test(sEm)) { /* safety boundary: staff handle emergencies */
-    log("safety", "A typed request described a patient emergency" + (to ? " at " + to : "") + ". Robots do not respond to clinical emergencies; staff do. During a rapid response the robots clear the corridor.");
-    return cmdErr("Emergencies go to staff, not robots: use the nurse call or call a rapid response. Robots here deliver, fetch, escort and disinfect, and during a rapid response they clear the corridor (see the Night shift scenario).",
-      to && to.indexOf("Room ") === 0 ? ["Bring a blanket to " + to.toLowerCase()] : []);
   }
   if (to && to.indexOf("Room ") === 0 && / (check|go|send|visit) /.test(s)) return cmdErr("Robots here deliver, fetch, escort and disinfect; nurses do bedside checks. Try one of these:", ["Bring a blanket to " + to.toLowerCase(), "Deliver insulin to " + to.toLowerCase()]);
   return cmdErr("I didn't catch that.");

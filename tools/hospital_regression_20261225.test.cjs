@@ -1,0 +1,80 @@
+"use strict";
+// Run with node --test. Use the same fixed-step logic as window.__sim.runFor.
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const { readFileSync } = require("node:fs");
+const { join } = require("node:path");
+const vm = require("node:vm");
+const html = readFileSync(join(__dirname, "../demos/hospital/index.html"), "utf8");
+const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+new vm.Script(script); // Parse the whole script before isolating the non-DOM code.
+const end = script.indexOf("/* ===================== rendering");
+assert.ok(end > 0, "Cannot locate the boundary between simulation and rendering");
+
+function scenario(id) {
+  const ctx = {};
+  vm.runInNewContext(script.slice(0, end) + `
+    globalThis.api = { newSim, command, stepAll, DT, state: () => sim };
+  })();`, ctx);
+  const { newSim, command, stepAll, DT, state } = ctx.api;
+  newSim(id, 7);
+  function advance(seconds) {
+    for (let i = 0; i < seconds / DT; ++i) stepAll();
+  }
+  return { sim: state(), command, advance };
+}
+
+test("a STAT pickup releases the interrupted handoff before reassignment", () => {
+  const { sim, command, advance } = scenario("stat-lab");
+  const first = command("Bring a routine blood sample from room 204 to Lab");
+  advance(147);
+  const nurse = sim.people.find(p => p.name === "RN-A2");
+  assert.equal(nurse.handoff.task.id, first.task.id);
+  const robot = nurse.handoff;
+  const next = command("Bring a STAT blood sample from room 204 to Lab");
+  advance(0.25);
+  assert.equal(robot.task.id, next.task.id);
+  assert.equal(nurse.hold, false);
+  assert.equal(nurse.handoff, null);
+  advance(0.25);
+  assert.equal(nurse.handoff, robot);
+});
+
+test("emergency wording takes priority over delivery requests", () => {
+  const { sim, command } = scenario("med-pass");
+  const before = sim.tasks.length;
+  for (const request of [
+    "Patient collapsed in room 204, bring insulin",
+    "There is a fire in room 207, bring blankets",
+    "Fire in room 999, bring blankets"
+  ]) {
+    const result = command(request);
+    assert.equal(result.ok, false);
+    assert.match(result.error, /Emergencies go to staff/);
+    assert.equal(sim.tasks.length, before);
+  }
+  assert.ok(command("Bring blankets to the emergency department").ok);
+});
+
+test("all eight morning batch stops contribute walking time", () => {
+  const { sim, advance } = scenario("med-pass");
+  advance(1800);
+  const batches = sim.tasks.filter(t => t.dests?.length > 1);
+  assert.equal(batches.length, 2);
+  const drops = sim.deliveries.filter(d => batches.some(t => t.id === d.task));
+  assert.equal(drops.length, 8);
+  for (const drop of drops) assert.ok(drop.nurseS > 0, drop.to);
+});
+
+test("a recall lets a collected kitchen order finish", () => {
+  const { sim, command, advance } = scenario("med-pass");
+  const order = command("Bring 4 nutrition shakes to Ward A");
+  const task = sim.tasks.find(t => t.id === order.task.id);
+  assert.equal(task.loaded, false);
+  advance(257);
+  assert.equal(task.loaded, true);
+  assert.ok(command("Recall all robots to the dock").ok);
+  assert.equal(task.status, "active");
+  advance(600);
+  assert.equal(task.status, "done");
+});
