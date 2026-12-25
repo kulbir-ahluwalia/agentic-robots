@@ -99,3 +99,30 @@ test("scripted turnover still waits for linen and pauses UV-C at the door", () =
   assert.equal(sim.roomState[207], "ready");
   assert.ok(sim.uvPauses > 0);
 });
+
+test("a named recall returns existing user work to the other robots", () => {
+  const { sim, command, advance } = scenario("med-pass");
+  const robot = sim.robots.find(r => r.id === "HUM-1");
+  const order = command("Bring a blanket to room 204");
+  advance(1);
+  const original = robot.task;
+  assert.equal(original.id, order.task.id);
+  assert.ok(command("Recall HUM-1 to the dock").ok);
+  advance(0.25);
+  assert.equal(robot.mode, "dock");
+  assert.equal(robot.task, null);
+  assert.equal(original.robot, "SUP-1");
+  advance(60);
+  assert.equal(robot.task, null);
+});
+
+test("user work created after a named recall is eligible even on the same tick", () => {
+  const { sim, command, advance } = scenario("med-pass");
+  const robot = sim.robots.find(r => r.id === "HUM-1");
+  const old = command("Bring a blanket to room 204");
+  assert.ok(command("Recall HUM-1 to the dock").ok);
+  const fresh = command("Bring a blanket to room 205");
+  advance(0.25);
+  assert.notEqual(sim.tasks.find(t => t.id === old.task.id).robot, robot.id);
+  assert.equal(robot.task.id, fresh.task.id);
+});

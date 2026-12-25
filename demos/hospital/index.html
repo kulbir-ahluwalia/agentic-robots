@@ -1048,7 +1048,8 @@ function placeCell(st, S) {
   if (S) S.cell = c; return c;
 }
 function newTask(o) {
-  const T = Object.assign({ id: "T-" + String(sim.nextTaskId++).padStart(2, "0"), status: "queued", robot: null, createdAt: sim.t, startedAt: null, doneAt: null,
+  const sequence = sim.nextTaskId++;
+  const T = Object.assign({ sequence, id: "T-" + String(sequence).padStart(2, "0"), status: "queued", robot: null, createdAt: sim.t, startedAt: null, doneAt: null,
     loaded: false, si: 0, rt: {}, steps: [], src: "scenario", priority: "routine", qty: 1 }, o);
   if (T.deadline == null) T.deadline = sim.t + slaFor(T);
   sim.tasks.push(T); sim.needAuction = true;
@@ -1155,7 +1156,9 @@ function auction() {
       const b = bid(r, T);
       if (!b) { inc.push(r.id); continue; }
       if (b.low) { parts.push(r.id + " low battery"); continue; }
-      if (r.recalledUntil > sim.t && T.src !== "user") { parts.push(r.id + " recalled"); continue; }
+      if (r.recalledUntil > sim.t && (T.src !== "user" || T.sequence < r.firstNewRequest)) {
+        parts.push(r.id + " recalled"); continue;
+      }
       parts.push(r.id + " " + Math.round(b.cost) + " s" + (b.pre ? " (pre-empt)" : b.busy ? " (busy)" : ""));
       const o = { r, ...b }; if (!best || o.cost < best.cost) { second = best; best = o; } else if (!second || o.cost < second.cost) second = o;
     }
@@ -1791,6 +1794,8 @@ function parseCommand(text) {
     const r = named; let back = 0;
     for (const Q of r.queue) { resetTask(Q); back++; } r.queue = [];
     if (r.task && !r.task.loaded && r.visible) { const T0 = r.task; releaseNurse(T0); if (T0.kind === "escort") releaseVisitor(T0); if (T0.kind === "uv") { const n = PL[T0.to].num; if (sim.roomState[n] === "uv") sim.roomState[n] = "cleaned"; if (sim.uvDoor) delete sim.uvDoor[n]; } r.task = null; r.path = null; r.goalC = -1; resetTask(T0); back++; }
+    // Requeued work keeps its original sequence, even when commands share a tick.
+    r.firstNewRequest = sim.nextTaskId;
     r.mode = "dock"; r.holdC = -1; r.recalledUntil = sim.t + 900; sim.needAuction = true;
     const busy = !!r.task;
     log("alert", "Recall: " + r.id + " to the dock" + (busy ? " after it finishes " + r.task.id + " (" + (r.task.kind === "escort" ? "visitor in tow" : "payload loaded") + ")" : "") + ". " + back + " of its task(s) went back to auction. It takes no routine work for 15 min.", true);
